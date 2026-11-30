@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content" />
   <meta name="theme-color" content="#f4f5f7" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -114,7 +114,13 @@
     html, body {
       overflow-x: hidden;
       max-width: 100%;
+      touch-action: manipulation;
+      -webkit-text-size-adjust: 100%;
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    button, a, input, select, textarea, [role="button"], .tap-scale, .chart-hit {
+      touch-action: manipulation;
     }
 
     input, select, textarea {
@@ -138,6 +144,16 @@
       transition: border-color 0.15s ease;
     }
     .input-field::placeholder { color: var(--placeholder); }
+    /* Controles táctiles cómodos en móviles */
+    @media (pointer: coarse), (max-width: 640px) {
+      select, .filter-dd-sel { min-height: 48px; }
+      .sdd-wrap input { min-height: 52px; }
+      .sdd-wrap button { touch-action: manipulation; }
+      .sdd-wrap [id$="-list"] button { min-height: 58px; padding-top: 13px; padding-bottom: 13px; }
+      .tx-dd-group > button { min-height: 56px; }
+    }
+    .sdd-wrap [id$="-panel"] { -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+
     .input-field:focus { outline: none; border-color: var(--primary); }
 
     .soft-error {
@@ -189,10 +205,11 @@
       .modal-sheet { border-radius: 1rem; }
     }
 
-    @media (max-width: 640px) {
+    @media (max-width: 1024px), (pointer: coarse) {
       input, select, textarea { font-size: 16px !important; }
       #tx-amt { font-size: 30px !important; }
-      #f-limit-sel { font-size: 12px !important; }
+      #f-limit-sel { font-size: 13px !important; }
+      .filter-dd-sel { font-size: 15px !important; }
     }
 
     @media (min-width: 1024px) {
@@ -526,9 +543,7 @@
 
             <!-- Desktop Quick Actions -->
             <div class="hidden sm:flex items-center gap-2">
-              <button data-open-cut type="button" class="tap-scale h-10 px-3.5 rounded-xl bg-[var(--card)] border border-[var(--border)] text-xs font-semibold text-[var(--foreground)] hover:border-[var(--primary)] cursor-pointer">Corte</button>
-              <button data-open-tx="gasto" type="button" class="tap-scale h-10 px-4 rounded-xl bg-[var(--card)] border border-[var(--border)] text-xs font-semibold hover:border-[var(--error)]/50 cursor-pointer text-[var(--error)]">− Gasto</button>
-              <button data-open-tx="ingreso" type="button" class="tap-scale h-10 px-4 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold hover:opacity-95 cursor-pointer shadow-xs">+ Ingreso</button>
+              <button data-open-cut type="button" class="tap-scale h-10 px-3 rounded-xl bg-[var(--card)] border border-[var(--border)] text-xs font-semibold text-[var(--foreground)] hover:border-[var(--primary)] cursor-pointer">Corte</button>
             </div>
           </div>
         </div>
@@ -554,10 +569,14 @@
                   </button>
                 </div>
 
-                <!-- Mobile Quick Buttons -->
-                <div class="grid grid-cols-2 gap-2.5 sm:hidden">
-                  <button data-open-tx="gasto" type="button" class="tap-scale soft-error h-[46px] rounded-xl font-semibold text-sm cursor-pointer">− Gasto</button>
-                  <button data-open-tx="ingreso" type="button" class="tap-scale soft-success h-[46px] rounded-xl font-semibold text-sm cursor-pointer">+ Ingreso</button>
+                <!-- Acciones rápidas de Resumen: Gasto e Ingreso -->
+                <div class="grid grid-cols-2 gap-2.5">
+                  <button data-open-tx="gasto" type="button" class="tap-scale min-h-[44px] px-3 py-2 rounded-xl bg-[var(--error)] text-white flex items-center justify-center gap-1.5 text-center text-sm font-semibold cursor-pointer transition-opacity hover:opacity-90">
+                    <span aria-hidden="true" class="text-base leading-none">−</span><span>Gasto</span>
+                  </button>
+                  <button data-open-tx="ingreso" type="button" class="tap-scale min-h-[44px] px-3 py-2 rounded-xl bg-[var(--success)] text-white flex items-center justify-center gap-1.5 text-center text-sm font-semibold cursor-pointer transition-opacity hover:opacity-90">
+                    <span aria-hidden="true" class="text-base leading-none">+</span><span>Ingreso</span>
+                  </button>
                 </div>
               </div>
 
@@ -597,20 +616,26 @@
           <!-- Middle Row: Tarjetas de Crédito + Suscripciones -->
           <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
             <div class="surface-card p-4 sm:p-5 min-w-0">
-              <div class="flex items-center justify-between gap-2 mb-2">
+              <div class="flex items-center justify-between gap-2.5 mb-2.5">
                 <h2 class="text-sm font-semibold truncate">Tarjetas de crédito</h2>
-                <button id="btn-add-card" type="button" class="tap-scale h-8 px-3 rounded-xl bg-[var(--content)] border border-[var(--border)] text-xs font-semibold text-[var(--primary)] hover:border-[var(--primary)] cursor-pointer flex-none">+ Tarjeta</button>
+                <button id="btn-add-card" type="button" class="tap-scale min-h-[42px] sm:h-9 px-3.5 rounded-xl bg-[var(--secondary)] border border-[var(--primary)]/20 text-sm sm:text-xs font-semibold text-[var(--primary)] hover:border-[var(--primary)] inline-flex items-center gap-1.5 cursor-pointer flex-none">
+                  <span class="text-base leading-none font-bold">+</span>
+                  <span>Tarjeta</span>
+                </button>
               </div>
               <div id="cards-list" class="divide-y divide-[var(--border)]"></div>
             </div>
 
             <div class="surface-card p-4 sm:p-5 min-w-0">
-              <div class="flex items-center justify-between gap-2 mb-2">
+              <div class="flex items-center justify-between gap-2.5 mb-2.5">
                 <div class="min-w-0">
                   <h2 class="text-sm font-semibold truncate">Suscripciones</h2>
-                  <p id="subs-meta" class="text-xs text-[var(--muted-foreground)] truncate">Categoría: Suscripciones</p>
+                  <p id="subs-meta" class="text-xs text-[var(--muted-foreground)] truncate"></p>
                 </div>
-                <button data-open-tx="gasto-sub" type="button" class="tap-scale h-8 px-3 rounded-xl bg-[var(--content)] border border-[var(--border)] text-xs font-semibold text-[var(--primary)] hover:border-[var(--primary)] cursor-pointer flex-none">+ Suscripción</button>
+                <button data-open-tx="gasto-sub" type="button" class="tap-scale min-h-[42px] sm:h-9 px-3.5 rounded-xl bg-[var(--secondary)] border border-[var(--primary)]/20 text-sm sm:text-xs font-semibold text-[var(--primary)] hover:border-[var(--primary)] inline-flex items-center gap-1.5 cursor-pointer flex-none">
+                  <span class="text-base leading-none font-bold">+</span>
+                  <span>Suscripción</span>
+                </button>
               </div>
               <div id="subs-list" class="divide-y divide-[var(--border)]"></div>
             </div>
@@ -634,17 +659,20 @@
                 <div class="text-xs font-medium text-[var(--muted-foreground)]">Total en cuentas</div>
                 <div id="sav-total" class="text-[32px] sm:text-4xl font-bold tabular-nums mt-0.5 leading-tight break-all text-[var(--success)]">$0.00</div>
                 <div id="sav-yield-line" class="text-xs text-[var(--muted-foreground)] mt-1"></div>
-              </div>
-              <div class="grid grid-cols-2 sm:flex gap-2.5 flex-none">
-                <button data-open-tx="deposito" type="button" class="tap-scale soft-success h-[46px] sm:h-10 px-4 rounded-xl text-sm sm:text-xs font-semibold cursor-pointer">+ Depositar</button>
-                <button data-open-tx="retiro" type="button" class="tap-scale soft-error h-[46px] sm:h-10 px-4 rounded-xl text-sm sm:text-xs font-semibold cursor-pointer">− Retirar</button>
+                <div class="grid grid-cols-2 gap-2.5 mt-3 max-w-md">
+                  <button id="btn-account-deposit" type="button" class="tap-scale min-h-[42px] px-4 rounded-xl bg-[var(--success)] text-white text-sm font-semibold inline-flex items-center justify-center gap-2 cursor-pointer transition-opacity hover:opacity-90">+ Depósito</button>
+                  <button id="btn-account-withdraw" type="button" class="tap-scale min-h-[42px] px-4 rounded-xl bg-[var(--error)] text-white text-sm font-semibold inline-flex items-center justify-center gap-2 cursor-pointer transition-opacity hover:opacity-90">− Retiro</button>
+                </div>
               </div>
             </div>
 
             <div class="pt-3.5 border-t border-[var(--border)] space-y-3">
               <div class="flex items-center justify-between gap-2">
-                <span class="text-xs font-semibold text-[var(--muted-foreground)]">Cuentas de débito y tasas anuales</span>
-                <button id="btn-add-bank" type="button" class="tap-scale h-8 px-3 rounded-xl bg-[var(--content)] border border-[var(--border)] text-xs font-semibold text-[var(--primary)] hover:border-[var(--primary)] cursor-pointer flex-none">+ Cuenta</button>
+                <span class="text-xs font-semibold text-[var(--muted-foreground)]">Cuentas</span>
+                <button id="btn-add-bank" type="button" class="tap-scale min-h-[42px] sm:h-9 px-3.5 rounded-xl bg-[var(--secondary)] border border-[var(--primary)]/20 text-sm sm:text-xs font-semibold text-[var(--primary)] hover:border-[var(--primary)] inline-flex items-center gap-1.5 cursor-pointer flex-none">
+                  <span class="text-base leading-none font-bold">+</span>
+                  <span>Cuenta</span>
+                </button>
               </div>
               <div id="sav-accts-grid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3"></div>
             </div>
@@ -656,7 +684,10 @@
                 <h2 class="text-sm font-semibold">Metas personales</h2>
                 <p class="text-xs text-[var(--muted-foreground)]">Apartados independientes de tus cuentas</p>
               </div>
-              <button data-open-tx="ngoal" type="button" class="tap-scale h-9 px-3.5 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold cursor-pointer flex-none">+ Meta</button>
+              <button data-open-tx="ngoal" type="button" class="tap-scale min-h-[42px] sm:h-9 px-3.5 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-sm sm:text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer flex-none">
+                <span class="text-base leading-none font-bold">+</span>
+                <span>Meta</span>
+              </button>
             </div>
             <div id="goals-list" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
           </div>
@@ -665,35 +696,118 @@
         <!-- VIEW 3: MOVIMIENTOS -->
         <section id="view-historial" class="view-section hidden space-y-4 animate-view">
           <div class="surface-card p-4 sm:p-5 space-y-3">
-            <div class="flex gap-2">
+            <!-- Buscador + Botón de Icono de Filtro -->
+            <div class="flex items-center gap-2">
               <div class="relative flex-1 min-w-0">
-                <input id="f-search" type="text" placeholder="Buscar gasto, ingreso, meta, tarjeta..." class="input-field h-11 sm:h-10 pl-9 pr-9 text-sm sm:text-xs" />
-                <svg class="w-4 h-4 text-[var(--muted-foreground)] absolute left-3 top-1/2 -translate-y-1/2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-                <button id="f-clear" type="button" aria-label="Limpiar búsqueda" class="hidden absolute right-1 top-1/2 -translate-y-1/2 w-8 h-8 grid place-items-center text-lg text-[var(--muted-foreground)] cursor-pointer">×</button>
+                <input id="f-search" type="text" placeholder="Buscar movimiento, nota, cuenta..." class="input-field h-12 sm:h-10 pl-10 pr-10 text-sm sm:text-xs" />
+                <svg class="w-4 h-4 text-[var(--muted-foreground)] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                <button id="f-clear" type="button" aria-label="Limpiar búsqueda" class="hidden absolute right-1.5 top-1/2 -translate-y-1/2 w-9 h-9 rounded-lg grid place-items-center text-lg text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer">×</button>
               </div>
-              <button id="f-toggle" type="button" class="tap-scale h-11 sm:h-10 px-3.5 rounded-xl bg-[var(--content)] border border-[var(--border)] text-xs font-semibold inline-flex items-center gap-1.5 hover:border-[var(--primary)] cursor-pointer flex-none">
-                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M3 5h18v2l-7 7v5l-4 2v-7L3 7V5z"/></svg>
+              <button id="f-toggle" type="button" aria-expanded="false" aria-controls="f-drawer" title="Filtrar movimientos" class="tap-scale h-12 sm:h-10 px-3.5 rounded-xl bg-[var(--content)] border border-[var(--border)] text-sm sm:text-xs font-semibold inline-flex items-center gap-2 hover:border-[var(--primary)] cursor-pointer flex-none transition-colors">
+                <svg class="w-4 h-4 flex-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
                 <span>Filtros</span>
-                <span id="f-badge" class="hidden px-1.5 py-0.5 rounded-full bg-[var(--primary)] text-[var(--primary-foreground)] text-xs leading-none">0</span>
+                <span id="f-badge" class="hidden min-w-[20px] h-5 px-1.5 rounded-full bg-[var(--primary)] text-[var(--primary-foreground)] text-[11px] font-bold grid place-items-center leading-none">0</span>
               </button>
             </div>
 
-            <div id="f-scope-pills" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
-            <div id="f-tags" class="hidden flex flex-wrap items-center gap-1.5"></div>
+            <!-- Panel desplegable integral de filtros (simple y táctil) -->
+            <div id="f-drawer" class="hidden pt-1 space-y-2.5 animate-view">
+              <div class="rounded-2xl bg-[var(--content)] border border-[var(--border)] divide-y divide-[var(--border)] overflow-hidden">
+                <!-- 1. Tipo de movimiento -->
+                <div class="relative flex items-center justify-between gap-3 px-3.5 min-h-[48px] sm:min-h-[42px]">
+                  <label for="f-scope-sel" class="text-xs font-medium text-[var(--muted-foreground)] flex-none pointer-events-none">Tipo</label>
+                  <div class="relative flex-1 min-w-0 flex items-center justify-end">
+                    <select id="f-scope-sel" aria-label="Filtrar por tipo de movimiento" class="filter-dd-sel w-full h-11 sm:h-9 pr-6 bg-transparent text-right text-sm sm:text-xs font-semibold text-[var(--foreground)] appearance-none cursor-pointer focus:outline-none"></select>
+                    <svg class="w-4 h-4 text-[var(--muted-foreground)] pointer-events-none absolute right-0 top-1/2 -translate-y-1/2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m6 9 6 6 6-6"/></svg>
+                  </div>
+                </div>
 
-            <div id="f-drawer" class="hidden pt-3 border-t border-[var(--border)] space-y-3">
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                <select id="f-month" aria-label="Filtrar por mes" class="input-field h-10 sm:h-9 px-3 text-sm sm:text-xs"></select>
-                <input id="f-date" type="date" aria-label="Filtrar por fecha exacta" class="input-field h-10 sm:h-9 px-3 text-sm sm:text-xs" />
+                <!-- 2. Período / Mes -->
+                <div class="relative flex items-center justify-between gap-3 px-3.5 min-h-[48px] sm:min-h-[42px]">
+                  <label for="f-period" class="text-xs font-medium text-[var(--muted-foreground)] flex-none pointer-events-none">Período</label>
+                  <div class="relative flex-1 min-w-0 flex items-center justify-end">
+                    <select id="f-period" aria-label="Filtrar por período" class="filter-dd-sel w-full h-11 sm:h-9 pr-6 bg-transparent text-right text-sm sm:text-xs font-semibold text-[var(--foreground)] appearance-none cursor-pointer focus:outline-none"></select>
+                    <svg class="w-4 h-4 text-[var(--muted-foreground)] pointer-events-none absolute right-0 top-1/2 -translate-y-1/2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m6 9 6 6 6-6"/></svg>
+                  </div>
+                </div>
+
+                <!-- 2b. Día exacto (se muestra al elegir "Día exacto..." o si hay fecha activa) -->
+                <div id="f-date-row" class="hidden flex items-center justify-between gap-3 px-3.5 min-h-[48px] sm:min-h-[42px] bg-[var(--card)]/45">
+                  <label for="f-date" class="text-xs font-medium text-[var(--muted-foreground)] flex-none">Día exacto</label>
+                  <input id="f-date" type="date" aria-label="Filtrar por fecha exacta" class="h-10 sm:h-8 bg-transparent text-right text-sm sm:text-xs font-semibold text-[var(--foreground)] focus:outline-none cursor-pointer" />
+                </div>
+
+                <!-- 3. Categoría / Meta -->
+                <div id="f-quick-cat-wrap" class="relative flex items-center justify-between gap-3 px-3.5 min-h-[48px] sm:min-h-[42px]">
+                  <label id="f-quick-cat-lbl" for="f-quick-cat" class="text-xs font-medium text-[var(--muted-foreground)] flex-none pointer-events-none">Categoría</label>
+                  <div class="relative flex-1 min-w-0 flex items-center justify-end">
+                    <select id="f-quick-cat" aria-label="Filtrar por categoría" class="filter-dd-sel w-full h-11 sm:h-9 pr-6 bg-transparent text-right text-sm sm:text-xs font-semibold text-[var(--foreground)] appearance-none cursor-pointer focus:outline-none"></select>
+                    <svg class="w-4 h-4 text-[var(--muted-foreground)] pointer-events-none absolute right-0 top-1/2 -translate-y-1/2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m6 9 6 6 6-6"/></svg>
+                  </div>
+                </div>
+
+                <!-- 4. Cuenta / Tarjeta -->
+                <div id="f-quick-acct-wrap" class="relative flex items-center justify-between gap-3 px-3.5 min-h-[48px] sm:min-h-[42px]">
+                  <label for="f-quick-acct" class="text-xs font-medium text-[var(--muted-foreground)] flex-none pointer-events-none">Cuenta / Tarjeta</label>
+                  <div class="relative flex-1 min-w-0 flex items-center justify-end">
+                    <select id="f-quick-acct" aria-label="Filtrar por cuenta o tarjeta" class="filter-dd-sel w-full h-11 sm:h-9 pr-6 bg-transparent text-right text-sm sm:text-xs font-semibold text-[var(--foreground)] appearance-none cursor-pointer focus:outline-none"></select>
+                    <svg class="w-4 h-4 text-[var(--muted-foreground)] pointer-events-none absolute right-0 top-1/2 -translate-y-1/2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m6 9 6 6 6-6"/></svg>
+                  </div>
+                </div>
+
+                <!-- 5. Forma de pago -->
+                <div id="f-quick-pago-wrap" class="relative flex items-center justify-between gap-3 px-3.5 min-h-[48px] sm:min-h-[42px]">
+                  <label for="f-quick-pago" class="text-xs font-medium text-[var(--muted-foreground)] flex-none pointer-events-none">Forma de pago</label>
+                  <div class="relative flex-1 min-w-0 flex items-center justify-end">
+                    <select id="f-quick-pago" aria-label="Filtrar por forma de pago" class="filter-dd-sel w-full h-11 sm:h-9 pr-6 bg-transparent text-right text-sm sm:text-xs font-semibold text-[var(--foreground)] appearance-none cursor-pointer focus:outline-none"></select>
+                    <svg class="w-4 h-4 text-[var(--muted-foreground)] pointer-events-none absolute right-0 top-1/2 -translate-y-1/2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m6 9 6 6 6-6"/></svg>
+                  </div>
+                </div>
+
+                <!-- 6. Rango de monto -->
+                <div class="relative flex items-center justify-between gap-3 px-3.5 min-h-[48px] sm:min-h-[42px]">
+                  <label for="f-amt-range" class="text-xs font-medium text-[var(--muted-foreground)] flex-none pointer-events-none">Monto</label>
+                  <div class="relative flex-1 min-w-0 flex items-center justify-end">
+                    <select id="f-amt-range" aria-label="Filtrar por monto" class="filter-dd-sel w-full h-11 sm:h-9 pr-6 bg-transparent text-right text-sm sm:text-xs font-semibold text-[var(--foreground)] appearance-none cursor-pointer focus:outline-none">
+                      <option value="all">Cualquier monto</option>
+                      <option value="lt200">Menos de $200</option>
+                      <option value="200_1000">$200 a $1,000</option>
+                      <option value="1000_5000">$1,000 a $5,000</option>
+                      <option value="gt5000">Más de $5,000</option>
+                    </select>
+                    <svg class="w-4 h-4 text-[var(--muted-foreground)] pointer-events-none absolute right-0 top-1/2 -translate-y-1/2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m6 9 6 6 6-6"/></svg>
+                  </div>
+                </div>
+
+                <!-- 7. Ordenar resultados -->
+                <div class="relative flex items-center justify-between gap-3 px-3.5 min-h-[48px] sm:min-h-[42px]">
+                  <label for="f-sort" class="text-xs font-medium text-[var(--muted-foreground)] flex-none pointer-events-none">Ordenar por</label>
+                  <div class="relative flex-1 min-w-0 flex items-center justify-end">
+                    <select id="f-sort" aria-label="Ordenar movimientos" class="filter-dd-sel w-full h-11 sm:h-9 pr-6 bg-transparent text-right text-sm sm:text-xs font-semibold text-[var(--foreground)] appearance-none cursor-pointer focus:outline-none">
+                      <option value="newest">Más recientes primero</option>
+                      <option value="oldest">Más antiguos primero</option>
+                      <option value="amt_desc">Mayor monto</option>
+                      <option value="amt_asc">Menor monto</option>
+                    </select>
+                    <svg class="w-4 h-4 text-[var(--muted-foreground)] pointer-events-none absolute right-0 top-1/2 -translate-y-1/2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m6 9 6 6 6-6"/></svg>
+                  </div>
+                </div>
               </div>
-              <div id="f-dynamic-chips" class="space-y-2.5"></div>
+
+              <div class="flex items-center gap-2">
+                <button id="f-reset-btn" type="button" class="tap-scale flex-1 h-11 sm:h-9 rounded-xl bg-[var(--content)] border border-[var(--border)] text-xs font-semibold text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer">Limpiar filtros</button>
+                <button id="f-done-btn" type="button" class="tap-scale flex-1 h-11 sm:h-9 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold cursor-pointer">Listo</button>
+              </div>
             </div>
+
+            <!-- Etiquetas activas (siempre visibles cuando hay filtros aplicados) -->
+            <div id="f-tags" class="hidden flex flex-wrap items-center gap-1.5"></div>
 
             <div class="pt-2.5 border-t border-[var(--border)] flex flex-wrap items-center justify-between gap-2 text-xs">
               <div id="f-stats" class="flex flex-wrap items-center gap-x-3 gap-y-1"></div>
               <div class="flex items-center gap-1.5 flex-none">
                 <label for="f-limit-sel" class="text-[var(--muted-foreground)]">Mostrar:</label>
-                <select id="f-limit-sel" class="h-7 px-2 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs font-semibold text-[var(--foreground)] cursor-pointer focus:outline-none focus:border-[var(--primary)]">
+                <select id="f-limit-sel" class="h-8 px-2.5 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs font-semibold text-[var(--foreground)] cursor-pointer focus:outline-none focus:border-[var(--primary)]">
                   <option value="15">15</option>
                   <option value="30">30</option>
                   <option value="50">50</option>
@@ -737,52 +851,103 @@
     <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m18 15-6-6-6 6"/></svg>
   </button>
 
-  <!-- MODAL: TRANSACCIÓN -->
+  <!-- MODAL: TRANSACCIÓN (DISEÑO LIMPIO Y TÁCTIL PARA CELULAR) -->
   <div id="tx-modal" class="modal-backdrop hidden">
     <div class="modal-sheet sm:max-w-md space-y-3.5">
       <div class="w-10 h-1 rounded-full bg-[var(--border)] mx-auto sm:hidden"></div>
       <div class="flex items-center justify-between gap-2">
         <h3 id="tx-title" class="text-base font-bold">Nuevo gasto</h3>
-        <button data-close-modal="tx-modal" type="button" aria-label="Cerrar" class="tap-scale w-9 h-9 rounded-full bg-[var(--content)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] grid place-items-center cursor-pointer">✕</button>
+        <button data-close-modal="tx-modal" type="button" aria-label="Cerrar" class="tap-scale w-10 h-10 sm:w-9 sm:h-9 rounded-full bg-[var(--content)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] grid place-items-center cursor-pointer">✕</button>
       </div>
 
-      <input id="tx-amt" type="number" step="0.01" inputmode="decimal" min="0" placeholder="0.00" class="w-full text-3xl font-bold text-center py-3 rounded-2xl bg-[var(--content)] border border-[var(--border)] tabular-nums focus:outline-none focus:border-[var(--primary)]" />
-
-      <div id="tx-pago-wrap" class="hidden space-y-1.5">
-        <div class="text-xs font-medium text-[var(--muted-foreground)]">Forma de pago</div>
-        <div id="tx-pago-chips" class="flex flex-wrap gap-1.5"></div>
+      <!-- Selector rápido de 1 toque entre Gasto, Ingreso, Depósito y Retiro -->
+      <div id="tx-type-tabs" class="grid grid-cols-4 gap-1 p-1 rounded-2xl bg-[var(--content)] border border-[var(--border)]">
+        <button type="button" data-tx-switch="gasto" class="tx-sw-btn tap-scale min-h-[40px] rounded-xl text-xs font-semibold cursor-pointer transition-all">− Gasto</button>
+        <button type="button" data-tx-switch="ingreso" class="tx-sw-btn tap-scale min-h-[40px] rounded-xl text-xs font-semibold cursor-pointer transition-all">+ Ingreso</button>
+        <button type="button" data-tx-switch="deposito" class="tx-sw-btn tap-scale min-h-[40px] rounded-xl text-xs font-semibold cursor-pointer transition-all">+ Depósito</button>
+        <button type="button" data-tx-switch="retiro" class="tx-sw-btn tap-scale min-h-[40px] rounded-xl text-xs font-semibold cursor-pointer transition-all">− Retiro</button>
       </div>
 
-      <div class="space-y-1.5">
-        <div id="tx-cat-lbl" class="text-xs font-medium text-[var(--muted-foreground)]">Categoría</div>
-        <div id="tx-cat-chips" class="flex flex-wrap gap-1.5"></div>
+      <!-- Monto limpio -->
+      <div class="relative">
+        <input id="tx-amt" type="number" step="0.01" inputmode="decimal" min="0" placeholder="0.00" class="w-full text-3xl font-bold text-center py-3.5 rounded-2xl bg-[var(--content)] border border-[var(--border)] tabular-nums focus:outline-none focus:border-[var(--primary)]" />
       </div>
 
-      <div id="tx-sub-box" class="hidden p-3 rounded-xl bg-[var(--content)] border border-[var(--border)] space-y-2.5">
-        <div class="flex items-center justify-between gap-2">
-          <span class="text-xs font-medium">¿Repetir cada mes automáticamente?</span>
-          <div class="flex gap-1.5">
-            <button type="button" data-rec-yn="si" class="rec-btn px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer">Sí</button>
-            <button type="button" data-rec-yn="no" class="rec-btn px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer">No</button>
+      <!-- Buscador rápido con desplegable para Suscripciones (cuando Categoría = Suscripciones) -->
+      <div id="tx-sub-picker-wrap" class="hidden space-y-1.5">
+        <div class="text-xs font-medium text-[var(--muted-foreground)]">Servicio / Suscripción</div>
+        <div id="tx-sub-search-host"></div>
+      </div>
+
+
+      <!-- Contenedor unificado de desplegables táctiles -->
+      <div class="rounded-2xl bg-[var(--content)] border border-[var(--border)] divide-y divide-[var(--border)] overflow-hidden">
+        <!-- Desplegable 1: Categoría / Cuenta origen-destino / Tipo meta -->
+        <div id="tx-cat-dd" class="tx-dd-group">
+          <button type="button" id="tx-cat-trigger" class="w-full px-4 min-h-[52px] sm:min-h-[46px] py-2.5 flex items-center justify-between gap-3 text-left cursor-pointer hover:bg-[var(--card)]/50 transition-colors">
+            <span id="tx-cat-lbl" class="text-xs font-medium text-[var(--muted-foreground)] flex-none">Categoría</span>
+            <span class="flex items-center gap-2 min-w-0">
+              <span id="tx-cat-val" class="text-sm font-semibold text-[var(--foreground)] truncate">Seleccionar</span>
+              <svg id="tx-cat-chev" class="w-4 h-4 text-[var(--muted-foreground)] flex-none transition-transform duration-150" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+            </span>
+          </button>
+          <div id="tx-cat-menu" class="hidden p-2 border-t border-[var(--border)]/60 max-h-56 overflow-y-auto space-y-1 bg-[var(--card)]/45"></div>
+        </div>
+
+        <!-- Desplegable 2: Forma de pago (solo en Gasto) -->
+        <div id="tx-pago-wrap" class="tx-dd-group hidden">
+          <button type="button" id="tx-pago-trigger" class="w-full px-4 min-h-[52px] sm:min-h-[46px] py-2.5 flex items-center justify-between gap-3 text-left cursor-pointer hover:bg-[var(--card)]/50 transition-colors">
+            <span class="text-xs font-medium text-[var(--muted-foreground)] flex-none">Forma de pago</span>
+            <span class="flex items-center gap-2 min-w-0">
+              <span id="tx-pago-val" class="text-sm font-semibold text-[var(--foreground)] truncate">Débito</span>
+              <svg id="tx-pago-chev" class="w-4 h-4 text-[var(--muted-foreground)] flex-none transition-transform duration-150" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+            </span>
+          </button>
+          <div id="tx-pago-menu" class="hidden p-2 border-t border-[var(--border)]/60 max-h-52 overflow-y-auto space-y-1 bg-[var(--card)]/45"></div>
+        </div>
+
+        <!-- Desplegable 3: Cuenta o Tarjeta -->
+        <div id="tx-acct-wrap" class="tx-dd-group hidden">
+          <button type="button" id="tx-acct-trigger" class="w-full px-4 min-h-[52px] sm:min-h-[46px] py-2.5 flex items-center justify-between gap-3 text-left cursor-pointer hover:bg-[var(--card)]/50 transition-colors">
+            <span id="tx-acct-lbl" class="text-xs font-medium text-[var(--muted-foreground)] flex-none">Cuenta</span>
+            <span class="flex items-center gap-2 min-w-0">
+              <span id="tx-acct-val" class="text-sm font-semibold text-[var(--foreground)] truncate">Seleccionar</span>
+              <svg id="tx-acct-chev" class="w-4 h-4 text-[var(--muted-foreground)] flex-none transition-transform duration-150" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+            </span>
+          </button>
+          <div id="tx-acct-menu" class="hidden p-2 border-t border-[var(--border)]/60 max-h-56 overflow-y-auto space-y-1 bg-[var(--card)]/45"></div>
+        </div>
+
+        <!-- Fila compacta táctil: Fecha con atajos Hoy / Ayer -->
+        <div id="tx-date-wrap" class="hidden px-4 min-h-[52px] sm:min-h-[46px] py-2 flex items-center justify-between gap-2">
+          <label for="tx-date" class="text-xs font-medium text-[var(--muted-foreground)] flex-none">Fecha</label>
+          <div class="flex items-center gap-1.5 min-w-0">
+            <button type="button" id="tx-date-today" class="tap-scale h-8 px-2.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs font-semibold cursor-pointer">Hoy</button>
+            <button type="button" id="tx-date-yesterday" class="tap-scale h-8 px-2.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs font-semibold cursor-pointer">Ayer</button>
+            <input id="tx-date" type="date" class="bg-transparent text-right text-sm sm:text-xs font-semibold text-[var(--foreground)] focus:outline-none cursor-pointer max-w-[132px]" />
           </div>
         </div>
-        <div id="tx-sub-day-wrap" class="space-y-1">
-          <label for="tx-day" class="text-xs text-[var(--muted-foreground)]">Día de cobro mensual (1 a 31)</label>
-          <input id="tx-day" type="number" min="1" max="31" inputmode="numeric" placeholder="Ej. 15" class="w-full h-11 sm:h-9 px-3 rounded-xl bg-[var(--card)] border border-[var(--border)] text-sm sm:text-xs" />
+      </div>
+
+      <!-- Opciones de recurrencia mensual (cuando Categoría = Suscripciones) -->
+      <div id="tx-sub-box" class="hidden px-4 py-3 rounded-2xl bg-[var(--content)] border border-[var(--border)] space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-medium">Cobro automático mensual</span>
+          <div class="inline-flex p-1 rounded-xl bg-[var(--card)] border border-[var(--border)]">
+            <button type="button" data-rec-yn="si" class="rec-btn min-h-[36px] px-3.5 rounded-lg text-xs font-semibold cursor-pointer">Sí</button>
+            <button type="button" data-rec-yn="no" class="rec-btn min-h-[36px] px-3.5 rounded-lg text-xs font-semibold cursor-pointer">No</button>
+          </div>
+        </div>
+        <div id="tx-sub-day-wrap" class="flex items-center justify-between gap-3 pt-2 border-t border-[var(--border)]/60">
+          <label for="tx-day" class="text-xs text-[var(--muted-foreground)]">Día de cobro (1 a 31)</label>
+          <input id="tx-day" type="number" min="1" max="31" inputmode="numeric" placeholder="15" class="w-24 h-11 sm:h-9 px-3 text-center rounded-xl bg-[var(--card)] border border-[var(--border)] text-base sm:text-xs font-semibold tabular-nums" />
         </div>
       </div>
 
-      <div id="tx-acct-wrap" class="hidden space-y-1.5">
-        <div id="tx-acct-lbl" class="text-xs font-medium text-[var(--muted-foreground)]">Cuenta</div>
-        <div id="tx-acct-chips" class="flex flex-wrap gap-1.5"></div>
+      <!-- Nota opcional (se oculta si ya se eligió en el desplegable de suscripción) -->
+      <div id="tx-note-wrap">
+        <input id="tx-note" type="text" maxlength="80" placeholder="Nota (opcional)" class="input-field h-12 sm:h-10 px-3.5 text-sm sm:text-xs" />
       </div>
-
-      <div id="tx-date-wrap" class="hidden space-y-1">
-        <label for="tx-date" class="text-xs font-medium text-[var(--muted-foreground)]">Fecha</label>
-        <input id="tx-date" type="date" class="input-field h-11 sm:h-10 px-3 text-sm sm:text-xs" />
-      </div>
-
-      <input id="tx-note" type="text" maxlength="80" placeholder="Nota (opcional)" class="input-field h-11 sm:h-10 px-3 text-sm sm:text-xs" />
 
       <div class="flex gap-2.5 pt-1">
         <button data-close-modal="tx-modal" type="button" class="tap-scale flex-1 h-12 sm:h-11 rounded-xl bg-[var(--secondary)] text-[var(--secondary-foreground)] text-sm sm:text-xs font-semibold cursor-pointer">Cancelar</button>
@@ -815,17 +980,17 @@
 
   <!-- MODAL: ALTA / EDICIÓN DE CUENTA, TASA, TARJETA O SUSCRIPCIÓN -->
   <div id="acct-modal" class="modal-backdrop hidden">
-    <div class="modal-sheet sm:max-w-sm space-y-4">
+    <div class="modal-sheet sm:max-w-md space-y-4">
       <div class="w-10 h-1 rounded-full bg-[var(--border)] mx-auto sm:hidden"></div>
       <div class="flex items-center justify-between">
-        <h3 id="acct-m-title" class="text-base sm:text-sm font-bold">Configurar</h3>
-        <button data-close-modal="acct-modal" type="button" aria-label="Cerrar" class="tap-scale w-9 h-9 rounded-full bg-[var(--content)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] grid place-items-center cursor-pointer">✕</button>
+        <h3 id="acct-m-title" class="text-base font-bold">Configurar</h3>
+        <button data-close-modal="acct-modal" type="button" aria-label="Cerrar" class="tap-scale w-10 h-10 sm:w-9 sm:h-9 rounded-full bg-[var(--content)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] grid place-items-center cursor-pointer">✕</button>
       </div>
-      <div id="acct-m-fields" class="space-y-3"></div>
-      <div class="flex gap-2 pt-1">
-        <button id="acct-m-del" type="button" class="hidden tap-scale h-11 sm:h-10 px-3.5 rounded-xl bg-[var(--secondary)] text-xs font-semibold cursor-pointer text-[var(--error)]">Quitar</button>
-        <button data-close-modal="acct-modal" type="button" class="tap-scale flex-1 h-11 sm:h-10 rounded-xl bg-[var(--secondary)] text-[var(--secondary-foreground)] text-xs font-semibold cursor-pointer">Cancelar</button>
-        <button id="acct-m-save" type="button" class="tap-scale flex-1 h-11 sm:h-10 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold cursor-pointer">Guardar</button>
+      <div id="acct-m-fields" class="space-y-3.5"></div>
+      <div class="flex gap-2.5 pt-1">
+        <button id="acct-m-del" type="button" class="hidden tap-scale h-12 sm:h-10 px-4 rounded-xl bg-[var(--secondary)] text-sm sm:text-xs font-semibold cursor-pointer text-[var(--error)]">Quitar</button>
+        <button data-close-modal="acct-modal" type="button" class="tap-scale flex-1 h-12 sm:h-10 rounded-xl bg-[var(--secondary)] text-[var(--secondary-foreground)] text-sm sm:text-xs font-semibold cursor-pointer">Cancelar</button>
+        <button id="acct-m-save" type="button" class="tap-scale flex-1 h-12 sm:h-10 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-sm sm:text-xs font-semibold cursor-pointer">Guardar</button>
       </div>
     </div>
   </div>
@@ -897,6 +1062,137 @@
         ingreso: ['Sueldo', 'Ventas', 'Regalo', 'Otros']
       };
 
+      const CAT_ICONS = {
+        Comida: '🍔',
+        Transporte: '🚗',
+        Hogar: '🏠',
+        Salud: '💊',
+        Ocio: '🎮',
+        Compras: '🛍️',
+        Suscripciones: '🔄',
+        Otros: '📦',
+        Sueldo: '💼',
+        Ventas: '🏷️',
+        Regalo: '🎁'
+      };
+
+      const PAGO_ICONS = {
+        'Débito': '💳',
+        'Efectivo': '💵',
+        'Crédito': '💠'
+      };
+
+      const POPULAR_BANKS = [
+        { name: 'BBVA', cat: 'Banco popular', ico: '🏦' },
+        { name: 'Nu', cat: 'Cuenta / Cajita', ico: '💜' },
+        { name: 'Banamex', cat: 'Banco popular', ico: '🏦' },
+        { name: 'Santander', cat: 'Banco popular', ico: '🏦' },
+        { name: 'Banorte', cat: 'Banco popular', ico: '🏦' },
+        { name: 'Mercado Pago', cat: 'Billetera digital', ico: '💙' },
+        { name: 'HSBC', cat: 'Banco popular', ico: '🏦' },
+        { name: 'Scotiabank', cat: 'Banco popular', ico: '🏦' },
+        { name: 'Hey Banco', cat: 'Banco digital', ico: '🖤' },
+        { name: 'Banco Azteca', cat: 'Banco popular', ico: '🏦' },
+        { name: 'Plata', cat: 'Cuenta / Tarjeta', ico: '🧡' },
+        { name: 'Stori', cat: 'Cuenta / Tarjeta', ico: '💚' },
+        { name: 'Klar', cat: 'Cuenta / Tarjeta', ico: '⚡' },
+        { name: 'Inbursa', cat: 'Banco', ico: '🏦' },
+        { name: 'Banregio', cat: 'Banco', ico: '🏦' },
+        { name: 'Ualá', cat: 'Cuenta digital', ico: '❤️' },
+        { name: 'BanCoppel', cat: 'Banco', ico: '🏦' },
+        { name: 'Cetesdirecto', cat: 'Inversión', ico: '📈' },
+        { name: 'Banco del Bienestar', cat: 'Banco', ico: '🏦' },
+        { name: 'Afirme', cat: 'Banco', ico: '🏦' },
+        { name: 'Banjército', cat: 'Banco', ico: '🏦' },
+        { name: 'Actinver', cat: 'Banco', ico: '📈' },
+        { name: 'Albo', cat: 'Cuenta digital', ico: '🟣' },
+        { name: 'Fondeadora', cat: 'Cuenta digital', ico: '💜' },
+        { name: 'DolarApp', cat: 'Cuenta digital', ico: '💵' },
+        { name: 'Wise', cat: 'Cuenta digital', ico: '💚' },
+        { name: 'Kubo Financiero', cat: 'Cuenta digital', ico: '🟠' },
+        { name: 'Spin by OXXO', cat: 'Cuenta digital', ico: '🟢' }
+      ];
+
+      const POPULAR_CARDS = [
+        { name: 'BBVA', cat: 'Tarjeta popular', ico: '💳' },
+        { name: 'Nu', cat: 'Tarjeta popular', ico: '💜' },
+        { name: 'Banamex', cat: 'Tarjeta popular', ico: '💳' },
+        { name: 'Santander', cat: 'Tarjeta popular', ico: '💳' },
+        { name: 'Banorte', cat: 'Tarjeta popular', ico: '💳' },
+        { name: 'HSBC', cat: 'Tarjeta popular', ico: '💳' },
+        { name: 'Plata Card', cat: 'Tarjeta popular', ico: '🧡' },
+        { name: 'American Express', cat: 'Tarjeta popular', ico: '💠' },
+        { name: 'Scotiabank', cat: 'Tarjeta popular', ico: '💳' },
+        { name: 'Stori', cat: 'Tarjeta popular', ico: '💚' },
+        { name: 'Hey Banco', cat: 'Tarjeta digital', ico: '🖤' },
+        { name: 'RappiCard', cat: 'Tarjeta digital', ico: '🧡' },
+        { name: 'Invex', cat: 'Tarjeta de crédito', ico: '💳' },
+        { name: 'Banregio', cat: 'Tarjeta de crédito', ico: '💳' },
+        { name: 'Inbursa', cat: 'Tarjeta de crédito', ico: '💳' },
+        { name: 'Liverpool', cat: 'Tarjeta departamental', ico: '🛍️' },
+        { name: 'Mercado Pago', cat: 'Línea de crédito', ico: '💙' },
+        { name: 'Afirme', cat: 'Tarjeta de crédito', ico: '💳' },
+        { name: 'HSBC Viva', cat: 'Tarjeta de crédito', ico: '💳' },
+        { name: 'Banorte United', cat: 'Tarjeta de crédito', ico: '💳' },
+        { name: 'Citibanamex Costco', cat: 'Tarjeta de crédito', ico: '💳' },
+        { name: 'Liverpool VISA', cat: 'Tarjeta departamental', ico: '🛍️' },
+        { name: 'Palacio de Hierro', cat: 'Tarjeta departamental', ico: '🛍️' },
+        { name: 'Vexi', cat: 'Tarjeta de crédito', ico: '💳' },
+        { name: 'Ualá', cat: 'Tarjeta de crédito', ico: '❤️' },
+        { name: 'Klar', cat: 'Tarjeta de crédito', ico: '⚡' }
+      ];
+
+      const POPULAR_SUBS = [
+        { name: 'Netflix', cat: 'Streaming', ico: '🎬' },
+        { name: 'Spotify', cat: 'Música', ico: '🎧' },
+        { name: 'YouTube Premium', cat: 'Streaming · Música', ico: '▶️' },
+        { name: 'Amazon Prime', cat: 'Streaming · Envíos', ico: '📦' },
+        { name: 'Disney+', cat: 'Streaming', ico: '✨' },
+        { name: 'Max', cat: 'Streaming', ico: '🎞️' },
+        { name: 'Apple Music', cat: 'Música', ico: '🎵' },
+        { name: 'Xbox Game Pass', cat: 'Ocio · Gaming', ico: '🎮' },
+        { name: 'PlayStation Plus', cat: 'Ocio · Gaming', ico: '🕹️' },
+        { name: 'Crunchyroll', cat: 'Streaming · Anime', ico: '🍥' },
+        { name: 'Paramount+', cat: 'Streaming', ico: '⛰️' },
+        { name: 'Apple TV+', cat: 'Streaming', ico: '📺' },
+        { name: 'ViX Premium', cat: 'Streaming', ico: '📡' },
+        { name: 'Nintendo Switch Online', cat: 'Ocio · Gaming', ico: '🍄' },
+        { name: 'Discord Nitro', cat: 'Ocio · Social', ico: '💬' },
+        { name: 'Twitch Turbo', cat: 'Ocio · Streaming', ico: '🟣' },
+        { name: 'iCloud+', cat: 'Nube', ico: '☁️' },
+        { name: 'Google One', cat: 'Nube', ico: '🗂️' },
+        { name: 'ChatGPT Plus', cat: 'IA · Productividad', ico: '🤖' },
+        { name: 'Microsoft 365', cat: 'Productividad', ico: '💼' },
+        { name: 'Uber One', cat: 'Ocio · Comida', ico: '🚗' },
+        { name: 'Rappi Pro', cat: 'Ocio · Comida', ico: '🛵' },
+        { name: 'Duolingo Super', cat: 'Educación', ico: '🦉' },
+        { name: 'Canva Pro', cat: 'Diseño', ico: '🎨' },
+        { name: 'Adobe Creative Cloud', cat: 'Diseño', ico: '🔴' },
+        { name: 'Dropbox Plus', cat: 'Nube', ico: '📦' },
+        { name: 'Google Workspace', cat: 'Productividad', ico: '🗂️' },
+        { name: 'Google Play Pass', cat: 'Gaming', ico: '🎮' },
+        { name: 'Apple Arcade', cat: 'Gaming', ico: '🕹️' },
+        { name: 'EA Play', cat: 'Gaming', ico: '🎮' },
+        { name: 'Ubisoft+', cat: 'Gaming', ico: '🎮' },
+        { name: 'Amazon Music Unlimited', cat: 'Música', ico: '🎵' },
+        { name: 'Deezer', cat: 'Música', ico: '🎧' },
+        { name: 'Tidal', cat: 'Música', ico: '🎵' },
+        { name: 'MUBI', cat: 'Streaming', ico: '🎞️' },
+        { name: 'Star+', cat: 'Streaming', ico: '⭐' },
+        { name: 'Plex Pass', cat: 'Streaming', ico: '📺' },
+        { name: 'NordVPN', cat: 'Seguridad', ico: '🔒' },
+        { name: 'ExpressVPN', cat: 'Seguridad', ico: '🔒' },
+        { name: '1Password', cat: 'Seguridad', ico: '🔐' },
+        { name: 'Todoist Pro', cat: 'Productividad', ico: '✅' },
+        { name: 'Notion Plus', cat: 'Productividad', ico: '📝' },
+        { name: 'Strava', cat: 'Fitness', ico: '🏃' },
+        { name: 'Headspace', cat: 'Bienestar', ico: '🧘' },
+        { name: 'Kindle Unlimited', cat: 'Lectura', ico: '📚' },
+        { name: 'Audible', cat: 'Lectura', ico: '🎧' },
+        { name: 'Patreon', cat: 'Creadores', ico: '🧡' },
+        { name: 'LinkedIn Premium', cat: 'Productividad', ico: '💼' }
+      ];
+
       const GOAL_TYPES = [
         { ico: '✈️', label: '✈️ Viaje' },
         { ico: '🛍️', label: '🛍️ Compra' },
@@ -908,12 +1204,14 @@
       ];
 
       const SCOPES = [
-        { id: 'all', label: 'Todo' },
-        { id: 'gasto', label: 'Gastos' },
-        { id: 'ingreso', label: 'Ingresos' },
-        { id: 'sub', label: 'Suscripciones' },
-        { id: 'sav', label: 'Ahorros' },
-        { id: 'goal', label: 'Metas' }
+        { id: 'all', label: '📋 Todos los movimientos' },
+        { id: 'gasto', label: '💸 Gastos' },
+        { id: 'ingreso', label: '💰 Ingresos' },
+        { id: 'sub', label: '🔄 Suscripciones' },
+        { id: 'sav', label: '🏦 Ahorros (Depósitos y Retiros)' },
+        { id: 'sav_dep', label: '⬇️ Depósitos de ahorro' },
+        { id: 'sav_ret', label: '⬆️ Retiros de ahorro' },
+        { id: 'goal', label: '🎯 Metas' }
       ];
 
       const TABLE_MAP = {
@@ -996,6 +1294,179 @@
         try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
       };
 
+      const normStr = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
+
+      // Desplegable con búsqueda incremental letra por letra (para bancos, tarjetas y suscripciones)
+      const BRAND_ICON_SLUGS = {
+        'BBVA':'bbva','Nu':'nubank','Banamex':'citibanamex','Santander':'santander','Banorte':'banorte','HSBC':'hsbc',
+        'Scotiabank':'scotiabank','American Express':'americanexpress','Netflix':'netflix','Spotify':'spotify',
+        'YouTube Premium':'youtube','Amazon Prime':'amazonprime','Disney+':'disneyplus','Max':'max','Apple Music':'applemusic',
+        'Xbox Game Pass':'xbox','PlayStation Plus':'playstation','Crunchyroll':'crunchyroll','Paramount+':'paramountplus',
+        'Apple TV+':'appletv','Nintendo Switch Online':'nintendo','Discord Nitro':'discord','Twitch Turbo':'twitch',
+        'iCloud+':'icloud','Google One':'googleone','ChatGPT Plus':'openai','Microsoft 365':'microsoft365','Uber One':'uber',
+        'Rappi Pro':'rappi','Duolingo Super':'duolingo','Canva Pro':'canva','Adobe Creative Cloud':'adobecreativecloud',
+        'Dropbox Plus':'dropbox','Google Workspace':'googleworkspace','Google Play Pass':'googleplay','Apple Arcade':'applearcade',
+        'EA Play':'ea','Ubisoft+':'ubisoft','Amazon Music Unlimited':'amazonmusic','Deezer':'deezer','Tidal':'tidal',
+        'MUBI':'mubi','Plex Pass':'plex','NordVPN':'nordvpn','ExpressVPN':'expressvpn','1Password':'1password',
+        'Todoist Pro':'todoist','Notion Plus':'notion','Strava':'strava','Headspace':'headspace','Kindle Unlimited':'amazonkindle',
+        'Audible':'audible','Patreon':'patreon','LinkedIn Premium':'linkedin'
+      };
+      function brandIconHtml(name, fallback = '🏦', size = 32) {
+        const slug = BRAND_ICON_SLUGS[name];
+        if (!slug) return `<span style="width:${size}px;height:${size}px" class="rounded-xl bg-[var(--content)] border border-[var(--border)] grid place-items-center text-base flex-none">${esc(fallback)}</span>`;
+        const url = `https://cdn.simpleicons.org/${slug}`;
+        const iconSize = Math.round(size * .58);
+        return `<span style="width:${size}px;height:${size}px" class="rounded-xl bg-[var(--content)] border border-[var(--border)] grid place-items-center flex-none overflow-hidden"><img src="${url}" alt="" loading="lazy" style="width:${iconSize}px;height:${iconSize}px;object-fit:contain" onerror="this.style.display='none';this.nextElementSibling.style.display='grid'"><span style="display:none" class="w-full h-full place-items-center text-base">${esc(fallback)}</span></span>`;
+      }
+
+      function createSearchDropdown({ host, inputId, placeholder, items, initialValue = '', topCount = 10, maxLen = 40, onSelect }) {
+        if (!host) return null;
+        host.innerHTML = `
+          <div class="sdd-wrap relative space-y-1.5">
+            <div class="relative flex items-center">
+              <span id="${inputId}-ico" class="absolute left-3.5 top-1/2 -translate-y-1/2 text-base pointer-events-none select-none">🔎</span>
+              <input id="${inputId}" type="text" maxlength="${maxLen}" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="${esc(placeholder)}" value="${esc(initialValue)}" class="input-field h-12 sm:h-10 pl-10 pr-20 text-sm sm:text-xs font-medium" />
+              <div class="absolute right-1.5 top-1/2 -translate-y-1/2 flex items-center gap-1">
+                <button type="button" id="${inputId}-clr" aria-label="Limpiar" class="${initialValue ? '' : 'hidden'} w-9 h-9 sm:w-7 sm:h-7 rounded-xl text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--card)] grid place-items-center text-lg cursor-pointer">×</button>
+                <button type="button" id="${inputId}-tog" aria-label="Desplegar opciones" class="w-9 h-9 sm:w-7 sm:h-7 rounded-xl text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--card)] grid place-items-center cursor-pointer">
+                  <svg class="w-4 h-4 transition-transform duration-150" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+                </button>
+              </div>
+            </div>
+            <div id="${inputId}-panel" class="hidden rounded-2xl bg-[var(--card)] border border-[var(--border)] shadow-lg overflow-hidden">
+              <div id="${inputId}-hdr" class="px-3.5 py-2 bg-[var(--content)]/70 border-b border-[var(--border)]/60 text-[11px] font-semibold text-[var(--muted-foreground)] flex items-center justify-between"></div>
+              <div id="${inputId}-list" class="max-h-[52dvh] sm:max-h-72 overflow-y-auto overscroll-contain divide-y divide-[var(--border)]/40"></div>
+            </div>
+          </div>
+        `;
+
+        const inp = $(inputId);
+        const icoEl = $(`${inputId}-ico`);
+        const clrBtn = $(`${inputId}-clr`);
+        const togBtn = $(`${inputId}-tog`);
+        const panel = $(`${inputId}-panel`);
+        const hdr = $(`${inputId}-hdr`);
+        const listEl = $(`${inputId}-list`);
+        let isOpen = false;
+        let showAllOptions = false;
+
+        const syncLeadIcon = (val) => {
+          const n = normStr(val);
+          const found = items.find((it) => normStr(it.name) === n);
+          icoEl.textContent = found ? found.ico : (n ? '✏️' : '🔎');
+          clrBtn.classList.toggle('hidden', !val.trim());
+        };
+
+        const setOpen = (next) => {
+          isOpen = !!next;
+          panel.classList.toggle('hidden', !isOpen);
+          const svg = togBtn.querySelector('svg');
+          if (svg) svg.style.transform = isOpen ? 'rotate(180deg)' : '';
+          if (isOpen) renderList();
+        };
+
+        const pickValue = (val, itemObj) => {
+          inp.value = val;
+          syncLeadIcon(val);
+          setOpen(false);
+          if (onSelect) onSelect(val, itemObj || null);
+        };
+
+        const renderList = () => {
+          const raw = inp.value.trim();
+          const q = normStr(raw);
+          let matched = [];
+
+          if (!q) {
+            matched = showAllOptions ? items.slice() : items.slice(0, topCount);
+            hdr.innerHTML = `<span>Toca para elegir</span>`;
+          } else {
+            const starts = [];
+            const contains = [];
+            items.forEach((it) => {
+              const nm = normStr(it.name);
+              const ct = normStr(it.cat);
+              if (nm.startsWith(q)) starts.push(it);
+              else if (nm.includes(q) || ct.includes(q)) contains.push(it);
+            });
+            matched = [...starts, ...contains];
+            hdr.innerHTML = `<span>Toca para elegir</span>`;
+          }
+
+          listEl.innerHTML = '';
+          const exactMatch = matched.some((it) => normStr(it.name) === q);
+
+          if (raw && !exactMatch) {
+            const customBtn = document.createElement('button');
+            customBtn.type = 'button';
+            customBtn.className = 'w-full px-3 py-2.5 flex items-center justify-between gap-2 text-left bg-[var(--primary)]/8 hover:bg-[var(--primary)]/15 cursor-pointer transition-colors';
+            customBtn.innerHTML = `
+              <span class="flex items-center gap-2.5 min-w-0">
+                <span class="w-7 h-7 rounded-lg bg-[var(--primary)]/15 text-[var(--primary)] grid place-items-center text-xs font-bold flex-none">+</span>
+                <span class="text-xs font-semibold text-[var(--primary)] truncate">Usar "${esc(raw)}"</span>
+              </span>
+              <span class="text-[11px] text-[var(--muted-foreground)] flex-none">Personalizado</span>
+            `;
+            customBtn.onclick = () => pickValue(raw, null);
+            listEl.appendChild(customBtn);
+          }
+
+          matched.forEach((it) => {
+            const active = normStr(inp.value) === normStr(it.name);
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = `w-full px-3.5 py-3.5 min-h-[58px] sm:min-h-[44px] sm:py-2.5 flex items-center justify-between gap-2.5 text-left hover:bg-[var(--content)] cursor-pointer transition-colors ${active ? 'bg-[var(--secondary)]/70' : ''}`;
+            btn.innerHTML = `
+              <span class="flex items-center gap-2.5 min-w-0">
+                ${brandIconHtml(it.name, it.ico, 34)}
+                <span class="text-sm sm:text-xs font-semibold text-[var(--foreground)] truncate">${esc(it.name)}</span>
+              </span>
+              <span class="text-xs sm:text-[11px] text-[var(--primary)] font-semibold flex-none">${active ? '✓' : ''}</span>
+            `;
+            btn.onclick = () => pickValue(it.name, it);
+            listEl.appendChild(btn);
+          });
+
+          if (!q && items.length > topCount) {
+            const moreBtn = document.createElement('button');
+            moreBtn.type = 'button';
+            moreBtn.className = 'w-full min-h-[44px] px-3 py-2.5 text-xs font-semibold text-[var(--primary)] bg-[var(--content)]/60 hover:bg-[var(--content)] cursor-pointer transition-colors';
+            moreBtn.textContent = showAllOptions ? 'Mostrar menos opciones' : 'Mostrar todas las opciones';
+            moreBtn.onclick = () => { showAllOptions = !showAllOptions; renderList(); };
+            listEl.appendChild(moreBtn);
+          }
+        };
+
+        inp.addEventListener('focus', () => setOpen(true));
+        inp.addEventListener('click', () => { if (!isOpen) setOpen(true); });
+        inp.addEventListener('input', () => {
+          syncLeadIcon(inp.value);
+          if (!isOpen) setOpen(true);
+          else renderList();
+        });
+        clrBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          inp.value = '';
+          syncLeadIcon('');
+          setOpen(true);
+          inp.focus();
+        });
+        togBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          setOpen(!isOpen);
+          if (isOpen) inp.focus();
+        });
+
+        syncLeadIcon(initialValue);
+        return {
+          input: inp,
+          close: () => setOpen(false),
+          open: () => setOpen(true),
+          isOpen: () => isOpen,
+          setValue: (v) => { inp.value = v || ''; syncLeadIcon(v || ''); }
+        };
+      }
+
       // =========================================================================
       // 3. TECLADO VIRTUAL Y TEMA
       // =========================================================================
@@ -1033,6 +1504,9 @@
         window.visualViewport.addEventListener('scroll', () => syncVirtualKeyboardLayout(false));
       }
       document.addEventListener('focusin', (e) => {
+        if (!e.target.closest?.('.sdd-wrap')) {
+          document.querySelectorAll('[id$="-panel"]').forEach((p) => p.classList.add('hidden'));
+        }
         if (!isEditableField(e.target)) return;
         syncVirtualKeyboardLayout(true);
         setTimeout(() => syncVirtualKeyboardLayout(true), 120);
@@ -1041,6 +1515,46 @@
       document.addEventListener('focusout', () => {
         setTimeout(() => { if (!isEditableField(document.activeElement)) syncVirtualKeyboardLayout(false); }, 120);
       });
+
+      // Bloqueo total de zoom automático por doble toque, doble clic o pellizco
+      (function preventAutoZoom() {
+        let lastTouchEnd = 0;
+        document.addEventListener('dblclick', (e) => {
+          e.preventDefault();
+        }, { passive: false });
+
+        document.addEventListener('touchend', (e) => {
+          const now = Date.now();
+          if (now - lastTouchEnd <= 250) {
+            if (!isEditableField(e.target) && !e.target.closest?.('button, a, label, [role="button"]')) e.preventDefault();
+          }
+          lastTouchEnd = now;
+        }, { passive: false });
+
+        document.addEventListener('pointerdown', (e) => {
+          if (!e.target.closest?.('.sdd-wrap')) {
+            document.querySelectorAll('[id$="-panel"]').forEach((p) => p.classList.add('hidden'));
+          }
+        });
+
+        ['gesturestart', 'gesturechange', 'gestureend'].forEach((evt) => {
+          document.addEventListener(evt, (e) => e.preventDefault(), { passive: false });
+        });
+
+        document.addEventListener('touchmove', (e) => {
+          if (e.touches && e.touches.length > 1) e.preventDefault();
+        }, { passive: false });
+
+        document.addEventListener('wheel', (e) => {
+          if (e.ctrlKey || e.metaKey) e.preventDefault();
+        }, { passive: false });
+
+        document.addEventListener('keydown', (e) => {
+          if ((e.ctrlKey || e.metaKey) && ['+', '-', '=', '0'].includes(e.key)) {
+            e.preventDefault();
+          }
+        });
+      })();
 
       let themeMode = 'auto';
       try {
@@ -1131,7 +1645,7 @@
 
       let currentView = 'balance';
       let chartTab = 'flow';
-      let fState = { scope: 'all', q: '', month: '', date: '', cat: 'all', acct: 'all', pago: 'all', open: false };
+      let fState = { scope: 'all', q: '', period: '', month: '', date: '', exactDateMode: false, cat: 'all', acct: 'all', pago: 'all', amtRange: 'all', sort: 'newest', open: false };
       let movStep = 15;
       let movShown = 15;
       let cutMonth = today().slice(0, 7);
@@ -1290,8 +1804,8 @@
               return { user_id: uidVal, nombre: b, tipo: 'debito', dia_corte: 15, limite: 0, tasa1: Number(R.r1 || 0), tope: Number(R.cap || 0), tasa2: Number(R.r2 || 0) };
             }),
             ...Object.keys(state.cards).map((c) => {
-              const info = state.cards[c] || { day: 15, limit: 0 };
-              return { user_id: uidVal, nombre: c, tipo: 'credito', dia_corte: Number(info.day || 15), limite: Number(info.limit || 0), tasa1: 0, tope: 0, tasa2: 0 };
+              const info = state.cards[c] || { day: 15, limit: 0, used: 0 };
+              return { user_id: uidVal, nombre: c, tipo: 'credito', dia_corte: Number(info.day || 15), limite: Number(info.limit || 0), tasa1: 0, tope: Number(info.used || 0), tasa2: 0 };
             })
           ];
           if (acctRows.length) {
@@ -1344,9 +1858,9 @@
               const r1 = Number(c.tasa1 || 0), cap = Number(c.tope || 0), r2v = Number(c.tasa2 || 0);
               if (r1 > 0 || r2v > 0) state.rates[c.nombre] = { r1, cap, r2: r2v };
             } else if (c.tipo === 'credito') {
-              const nextCard = { day: Number(c.dia_corte || 15), limit: Number(c.limite || 0) };
+              const nextCard = { day: Number(c.dia_corte || 15), limit: Number(c.limite || 0), used: Number(c.tope || 0) };
               const prevCard = state.cards[c.nombre];
-              if (!prevCard || prevCard.day !== nextCard.day || prevCard.limit !== nextCard.limit) {
+              if (!prevCard || prevCard.day !== nextCard.day || prevCard.limit !== nextCard.limit || Number(prevCard.used || 0) !== nextCard.used) {
                 state.cards[c.nombre] = nextCard;
                 changed++;
               }
@@ -1608,7 +2122,7 @@
         toast(`Tarjeta "${name}" eliminada`, () => {
           state.cards[name] = prev;
           saveState();
-          putAcctOp({ nombre: name, tipo: 'credito', dia_corte: prev.day, limite: prev.limit || 0, tasa1: 0, tope: 0, tasa2: 0 });
+          putAcctOp({ nombre: name, tipo: 'credito', dia_corte: prev.day, limite: prev.limit || 0, tasa1: 0, tope: Number(prev.used || 0), tasa2: 0 });
           renderAll();
         });
       }
@@ -1667,11 +2181,27 @@
 
       document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
+          const openPanels = Array.from(document.querySelectorAll('[id$="-panel"]:not(.hidden)'));
+          if (openPanels.length) { openPanels.forEach((p) => p.classList.add('hidden')); return; }
+          if (txCtx.openDd) { setTxOpenDropdown(null); return; }
           closeAllModals();
         } else if (e.key === 'Enter' && e.target?.tagName === 'INPUT') {
           if (!$('auth-screen').classList.contains('hidden')) { e.preventDefault(); $('auth-submit-btn').click(); }
-          else if (!$('tx-modal').classList.contains('hidden')) { e.preventDefault(); $('tx-save').click(); }
-          else if (!$('acct-modal').classList.contains('hidden')) { e.preventDefault(); $('acct-m-save').click(); }
+          else if (!$('tx-modal').classList.contains('hidden')) {
+            e.preventDefault();
+            if (e.target.id === 'tx-sub-name') {
+              $('tx-sub-name-panel')?.classList.add('hidden');
+              if (!$('tx-amt').value) { $('tx-amt').focus(); return; }
+            }
+            $('tx-save').click();
+          }
+          else if (!$('acct-modal').classList.contains('hidden')) {
+            e.preventDefault();
+            if (e.target.id === 'am-name') { $('am-name-panel')?.classList.add('hidden'); $('am-r1')?.focus(); return; }
+            if (e.target.id === 'cm-name') { $('cm-name-panel')?.classList.add('hidden'); $('cm-lim')?.focus(); return; }
+            if (e.target.id === 'sm-name') { $('sm-name-panel')?.classList.add('hidden'); $('sm-amt')?.focus(); return; }
+            $('acct-m-save').click();
+          }
         }
       });
 
@@ -1714,7 +2244,7 @@
 
         area.addEventListener('touchstart', (e) => {
           if (e.touches.length !== 1 || anyModalOpen() || !$('auth-screen').classList.contains('hidden')) return;
-          if (e.target.closest('.no-scrollbar, input, select, textarea, svg')) return;
+          if (e.target.closest('.no-scrollbar, input, select, textarea, button, [role="button"], .sdd-wrap, #f-drawer, svg')) return;
           sx = e.touches[0].clientX;
           sy = e.touches[0].clientY;
           dx = 0; tracking = false; locked = false;
@@ -1866,7 +2396,7 @@
           box.innerHTML = `${svg}<div class="flex items-center justify-center gap-5 pt-2 text-xs text-[var(--muted-foreground)]"><span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm inline-block bg-[var(--success)]"></span>Ingresos</span><span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm inline-block bg-[var(--error)]"></span>Gastos</span></div>`;
           box.querySelectorAll('[data-jump-ym]').forEach((el) => {
             el.onclick = () => {
-              fState = { scope: 'all', q: '', month: el.getAttribute('data-jump-ym'), date: '', cat: 'all', acct: 'all', pago: 'all', open: false };
+              fState = { scope: 'all', q: '', period: '', month: el.getAttribute('data-jump-ym'), date: '', cat: 'all', acct: 'all', pago: 'all', open: false };
               movShown = movStep;
               switchView('historial');
             };
@@ -1916,7 +2446,7 @@
           box.querySelectorAll('[data-jump-cat]').forEach((el) => {
             el.onclick = () => {
               const jc = el.getAttribute('data-jump-cat');
-              fState = { scope: jc === 'Suscripciones' ? 'sub' : 'gasto', q: '', month: curM, date: '', cat: jc, acct: 'all', pago: 'all', open: false };
+              fState = { scope: jc === 'Suscripciones' ? 'sub' : 'gasto', q: '', period: '', month: curM, date: '', cat: jc, acct: 'all', pago: 'all', open: false };
               movShown = movStep;
               switchView('historial');
             };
@@ -1953,30 +2483,36 @@
         const cl = $('cards-list');
         cl.innerHTML = '';
         if (!cKeys.length) {
-          cl.innerHTML = '<div class="py-6 text-center text-xs text-[var(--muted-foreground)]">Sin tarjetas de crédito. Toca "+ Tarjeta" para agregar.</div>';
+          cl.innerHTML = `<button type="button" onclick="document.getElementById('btn-add-card').click()" class="tap-scale w-full my-1 py-5 px-4 rounded-2xl border border-dashed border-[var(--border)] hover:border-[var(--primary)] bg-[var(--content)]/45 text-center space-y-1 cursor-pointer">
+            <div class="text-xs font-semibold text-[var(--primary)]">+ Añadir tarjeta de crédito</div>
+            <div class="text-[11px] text-[var(--muted-foreground)]">Controla fecha de corte, límite y saldo disponible</div>
+          </button>`;
         } else {
           cKeys.forEach((k) => {
-            const info = state.cards[k], c = cycle(info.day), lim = info.limit || 0;
-            const spent = state.rows.reduce((s, r) => (r.type === 'gasto' && r.pago === 'Crédito' && r.acct === k && r.date > c.start && r.date <= c.end ? s + r.amt : s), 0);
-            const pct = lim > 0 ? Math.min(100, Math.max(0, (spent / lim) * 100)) : 0;
+            const info = state.cards[k], c = cycle(info.day), lim = Number(info.limit || 0), baseUsed = Number(info.used || 0);
+            const cycleSpent = state.rows.reduce((s, r) => (r.type === 'gasto' && r.pago === 'Crédito' && r.acct === k && r.date > c.start && r.date <= c.end ? s + r.amt : s), 0);
+            const totalUsed = r2(baseUsed + cycleSpent);
+            const avail = lim > 0 ? Math.max(0, r2(lim - totalUsed)) : 0;
+            const pct = lim > 0 ? Math.min(100, Math.max(0, (totalUsed / lim) * 100)) : 0;
             const barCol = pct >= 95 ? 'var(--error)' : pct >= 75 ? 'var(--warning)' : 'var(--primary)';
             const row = document.createElement('div');
-            row.className = 'py-3 space-y-1.5';
+            row.className = 'py-3.5 space-y-2';
             row.innerHTML = `
-              <div class="flex items-start justify-between gap-2">
-                <div class="min-w-0">
-                  <div class="flex items-center gap-2">
-                    <span class="text-sm font-medium truncate">${esc(k)}</span>
-                    <button type="button" class="ed-card py-0.5 px-2 rounded-lg bg-[var(--content)] hover:bg-[var(--secondary)] text-xs font-medium text-[var(--primary)] cursor-pointer flex-none">Editar</button>
+              <div class="flex items-start justify-between gap-2.5">
+                <div class="min-w-0 flex-1">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span class="text-sm font-semibold truncate">${esc(k)}</span>
                   </div>
-                  <div class="text-xs text-[var(--muted-foreground)] mt-0.5">Corte ${fmtDate(c.end)} (${inWords(dayDiff(c.end, td))})${lim > 0 ? ` · Disp: ${fm(Math.max(0, lim - spent))}` : ''}</div>
+                  <div class="text-xs text-[var(--muted-foreground)] mt-0.5">Corte ${fmtDate(c.end)} (${inWords(dayDiff(c.end, td))})${lim > 0 ? ` · <strong class="text-[var(--foreground)] font-semibold">Disp: ${fm(avail)}</strong>` : ''}</div>
+                  ${baseUsed > 0 ? `<div class="text-[11px] text-[var(--muted-foreground)] mt-0.5 tabular-nums">Saldo previo: ${fm(baseUsed)}${cycleSpent > 0 ? ` + Ciclo: ${fm(cycleSpent)}` : ''}</div>` : ''}
                 </div>
-                <div class="flex items-center gap-1.5 flex-none">
+                <div class="flex items-center gap-2 flex-none">
                   <div class="text-right">
-                    <div class="text-sm font-semibold tabular-nums">${fm(spent)}</div>
+                    <div class="text-sm font-bold tabular-nums">${fm(totalUsed)}</div>
                     ${lim > 0 ? `<div class="text-[11px] text-[var(--muted-foreground)] tabular-nums">de ${fm(lim)}</div>` : ''}
                   </div>
-                  <button type="button" aria-label="Eliminar tarjeta" class="del-card tap-scale w-8 h-8 rounded-xl text-[var(--muted-foreground)] hover:text-[var(--error)] hover:bg-[var(--content)] grid place-items-center text-base cursor-pointer">×</button>
+                  <button type="button" class="ed-card tap-scale min-h-[38px] sm:min-h-[32px] px-3 rounded-xl bg-[var(--content)] hover:bg-[var(--secondary)] border border-[var(--border)] text-xs font-semibold text-[var(--primary)] cursor-pointer flex-none">Editar</button>
+                  <button type="button" aria-label="Eliminar tarjeta" class="del-card tap-scale w-10 h-10 sm:w-8 sm:h-8 rounded-xl text-[var(--muted-foreground)] hover:text-[var(--error)] hover:bg-[var(--content)] grid place-items-center text-lg cursor-pointer flex-none">×</button>
                 </div>
               </div>
               ${lim > 0 ? `<div class="h-1.5 rounded-full bg-[var(--content)] overflow-hidden"><div class="h-full rounded-full transition-all duration-300" style="width:${pct}%; background:${barCol};"></div></div>` : ''}
@@ -1990,9 +2526,13 @@
         const sl = $('subs-list');
         sl.innerHTML = '';
         const subTot = state.subs.reduce((s, q) => s + q.amt, 0);
-        $('subs-meta').textContent = state.subs.length ? `${fm(subTot)}/mes · Categoría Suscripciones` : 'Categoría Suscripciones';
+        $('subs-meta').textContent = state.subs.length ? `${fm(subTot)}/mes` : '';
         if (!state.subs.length) {
-          sl.innerHTML = '<div class="py-6 text-center text-xs text-[var(--muted-foreground)]">Sin suscripciones activas.</div>';
+          sl.innerHTML = `<button type="button" data-open-tx="gasto-sub" class="tap-scale w-full my-1 py-5 px-4 rounded-2xl border border-dashed border-[var(--border)] hover:border-[var(--primary)] bg-[var(--content)]/45 text-center space-y-1 cursor-pointer">
+            <div class="text-xs font-semibold text-[var(--primary)]">+ Añadir suscripción</div>
+            <div class="text-[11px] text-[var(--muted-foreground)]">Registra tus pagos recurrentes y fechas de cobro</div>
+          </button>`;
+          sl.querySelector('[data-open-tx]').onclick = () => openTxModal('gasto-sub');
         } else {
           state.subs.forEach((q) => {
             let nx = chargeOn(curM, q.day);
@@ -2000,22 +2540,21 @@
             const dl = dayDiff(nx, td), prev = chargeOn(addMonth(nx.slice(0, 7), -1), q.day), span = Math.max(1, dayDiff(nx, prev));
             const prog = Math.max(4, Math.min(100, ((span - dl) / span) * 100));
             const row = document.createElement('div');
-            row.className = 'py-3 space-y-1.5';
+            row.className = 'py-3.5 space-y-2';
             row.innerHTML = `
-              <div class="flex items-start justify-between gap-2">
-                <div class="min-w-0">
-                  <div class="flex items-center gap-2">
-                    <span class="text-sm font-medium truncate">${esc(q.name)}</span>
-                    <button type="button" class="ed-sub py-0.5 px-2 rounded-lg bg-[var(--content)] hover:bg-[var(--secondary)] text-xs font-medium text-[var(--primary)] cursor-pointer flex-none">Editar</button>
-                  </div>
-                  <div class="text-xs text-[var(--muted-foreground)] truncate mt-0.5">${esc(q.card)} · ${fmtDate(nx)} (${inWords(dl)})</div>
-                </div>
+              <div class="flex items-center justify-between gap-2">
+                <div class="text-base font-bold tabular-nums">${fm(q.amt)}<span class="ml-1 text-[11px] font-medium text-[var(--muted-foreground)]">/mes</span></div>
                 <div class="flex items-center gap-1.5 flex-none">
-                  <div class="text-sm font-semibold tabular-nums">${fm(q.amt)}</div>
-                  <button type="button" aria-label="Eliminar suscripción" class="del-sub tap-scale w-8 h-8 rounded-xl text-[var(--muted-foreground)] hover:text-[var(--error)] hover:bg-[var(--content)] grid place-items-center text-base cursor-pointer">×</button>
+                  <button type="button" class="ed-sub tap-scale min-h-[34px] px-3 rounded-lg border border-[var(--border)] text-xs font-medium text-[var(--muted-foreground)] hover:text-[var(--primary)] hover:border-[var(--primary)]/40 cursor-pointer">Editar</button>
+                  <button type="button" aria-label="Eliminar suscripción" class="del-sub tap-scale w-9 h-9 rounded-lg text-[var(--muted-foreground)] hover:text-[var(--error)] hover:bg-[var(--content)] grid place-items-center text-lg cursor-pointer">×</button>
                 </div>
               </div>
-              <div class="h-1 rounded-full bg-[var(--content)] overflow-hidden"><div class="h-full rounded-full bg-[var(--primary)] transition-all duration-300" style="width:${prog}%;"></div></div>
+              <div class="flex items-center gap-2.5 min-w-0 mt-2">
+                ${brandIconHtml(q.name, '🔄', 34)}
+                <div class="text-sm font-semibold truncate">${esc(q.name)}</div>
+              </div>
+              <div class="mt-1.5 text-xs text-[var(--muted-foreground)]">${esc(q.pago || 'Débito')} · ${esc(q.card || 'Cuenta')} · Cobro automático mensual: ${fmtDate(nx)} (${inWords(dl)})</div>
+              <div class="h-1.5 rounded-full bg-[var(--content)] overflow-hidden mt-2"><div class="h-full rounded-full bg-[var(--primary)] transition-all duration-300" style="width:${prog}%;"></div></div>
             `;
             row.querySelector('.ed-sub').onclick = () => openSubModal(q.id);
             row.querySelector('.del-sub').onclick = () => deleteSub(q.id);
@@ -2045,22 +2584,36 @@
           card.className = 'p-4 rounded-xl bg-[var(--content)] border border-transparent hover:border-[var(--border)] flex flex-col justify-between gap-2 min-w-0 transition-colors';
           card.innerHTML = `
             <div class="flex items-start justify-between gap-2">
-              <button type="button" class="dep-acct text-left min-w-0 flex-1 cursor-pointer">
+              <div class="text-left min-w-0 flex-1">
                 <div class="text-xs text-[var(--muted-foreground)] truncate">${esc(a)}</div>
                 <div class="text-lg sm:text-xl font-bold tabular-nums mt-0.5 truncate">${fm(t.by[a])}</div>
-              </button>
-              ${!isCash ? `<div class="flex items-center gap-1 flex-none">
-                <button type="button" class="cfg-acct tap-scale h-8 px-2.5 rounded-xl bg-[var(--card)] border border-[var(--border)] text-xs font-semibold text-[var(--primary)] hover:border-[var(--primary)] cursor-pointer">${R ? R.r1 + '%' : '+ Tasa'}</button>
-                <button type="button" aria-label="Eliminar cuenta" class="del-acct tap-scale w-8 h-8 rounded-xl text-[var(--muted-foreground)] hover:text-[var(--error)] hover:bg-[var(--card)] grid place-items-center text-base cursor-pointer">×</button>
+              </div>
+              ${!isCash ? `<div class="flex items-center gap-1.5 flex-none">
+                <button type="button" class="cfg-acct tap-scale min-h-[38px] sm:h-8 px-3 rounded-xl bg-[var(--card)] border border-[var(--border)] text-xs font-semibold text-[var(--primary)] hover:border-[var(--primary)] cursor-pointer">${R ? R.r1 + '%' : '+ Tasa'}</button>
+                <button type="button" aria-label="Eliminar cuenta" class="del-acct tap-scale w-10 h-10 sm:w-8 sm:h-8 rounded-xl text-[var(--muted-foreground)] hover:text-[var(--error)] hover:bg-[var(--card)] grid place-items-center text-lg cursor-pointer">×</button>
               </div>` : ''}
             </div>
             <div class="text-xs truncate" style="color:${x?.rate ? 'var(--success)' : 'var(--muted-foreground)'};">${x?.rate ? `+${fm(x.daily)}/día${R?.cap > 0 ? ` · Tope ${fm(R.cap)}` : ''}` : 'Sin tasa'}</div>
           `;
-          card.querySelector('.dep-acct').onclick = () => openTxModal('deposito', a);
+          card.classList.add('cursor-pointer');
+          card.setAttribute('role', 'button');
+          card.setAttribute('tabindex', '0');
+          card.setAttribute('aria-label', `Depositar en ${a}`);
+          const openDepositForAccount = () => openTxModal('deposito', a);
+          card.addEventListener('click', (ev) => {
+            if (ev.target.closest('button')) return;
+            openDepositForAccount();
+          });
+          card.addEventListener('keydown', (ev) => {
+            if ((ev.key === 'Enter' || ev.key === ' ') && !ev.target.closest('button')) {
+              ev.preventDefault();
+              openDepositForAccount();
+            }
+          });
           const cfgBtn = card.querySelector('.cfg-acct');
-          if (cfgBtn) cfgBtn.onclick = () => openBankModal(a);
+          if (cfgBtn) cfgBtn.onclick = (ev) => { ev.stopPropagation(); openBankModal(a); };
           const delBtn = card.querySelector('.del-acct');
-          if (delBtn) delBtn.onclick = () => deleteBank(a);
+          if (delBtn) delBtn.onclick = (ev) => { ev.stopPropagation(); deleteBank(a); };
           grid.appendChild(card);
         });
 
@@ -2087,9 +2640,9 @@
                   </div>
                 </div>
                 <div class="flex items-center gap-1.5 flex-none">
-                  <button type="button" aria-label="Abonar a meta" class="ga tap-scale w-9 h-9 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] font-bold text-base grid place-items-center cursor-pointer">+</button>
-                  <button type="button" aria-label="Retirar de meta" class="gs tap-scale w-9 h-9 rounded-xl bg-[var(--card)] font-bold text-base grid place-items-center cursor-pointer">−</button>
-                  <button type="button" aria-label="Eliminar meta" class="gd tap-scale w-8 h-9 rounded-xl text-[var(--muted-foreground)] hover:text-[var(--error)] grid place-items-center text-base cursor-pointer">×</button>
+                  <button type="button" aria-label="Abonar a meta" class="ga tap-scale w-10 h-10 sm:w-9 sm:h-9 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] font-bold text-lg grid place-items-center cursor-pointer">+</button>
+                  <button type="button" aria-label="Retirar de meta" class="gs tap-scale w-10 h-10 sm:w-9 sm:h-9 rounded-xl bg-[var(--card)] border border-[var(--border)] font-bold text-lg grid place-items-center cursor-pointer">−</button>
+                  <button type="button" aria-label="Eliminar meta" class="gd tap-scale w-10 h-10 sm:w-8 sm:h-9 rounded-xl text-[var(--muted-foreground)] hover:text-[var(--error)] grid place-items-center text-lg cursor-pointer">×</button>
                 </div>
               </div>
               ${hasT ? `<div class="h-1.5 rounded-full bg-[var(--card)] overflow-hidden"><div class="h-full rounded-full transition-all duration-300" style="width:${Math.min(100, (bal / g.amt) * 100)}%; background:${done ? 'var(--success)' : 'var(--primary)'};"></div></div>` : ''}
@@ -2101,7 +2654,7 @@
             card.querySelector('.ga').onclick = () => openTxModal('gdep', g.cat);
             card.querySelector('.gs').onclick = () => openTxModal('gret', g.cat);
             card.querySelector('.gm').onclick = () => {
-              fState = { scope: 'goal', q: '', month: '', date: '', cat: g.cat, acct: 'all', pago: 'all', open: false };
+              fState = { scope: 'goal', q: '', period: '', month: '', date: '', cat: g.cat, acct: 'all', pago: 'all', open: false };
               movShown = movStep;
               switchView('historial');
             };
@@ -2129,121 +2682,190 @@
       }
 
       // =========================================================================
-      // 10. HISTORIAL Y FILTROS
+      // 10. HISTORIAL Y FILTROS ÁGILES (1 TOQUE)
       // =========================================================================
+      const PERIOD_LABELS = {
+        today: 'Hoy',
+        '7d': 'Últimos 7 días',
+        this_month: 'Este mes',
+        last_month: 'Mes pasado'
+      };
+
+      const AMT_RANGE_LABELS = {
+        lt200: 'Menos de $200',
+        '200_1000': '$200 – $1,000',
+        '1000_5000': '$1,000 – $5,000',
+        gt5000: 'Más de $5,000'
+      };
+      const SORT_LABELS = {
+        oldest: 'Más antiguos',
+        amt_desc: 'Mayor monto',
+        amt_asc: 'Menor monto'
+      };
+
+      const matchesScope = (item, scope) => {
+        if (scope === 'all') return true;
+        if (scope === 'sav_dep') return item._source === 'sav' && item.type === 'deposito';
+        if (scope === 'sav_ret') return item._source === 'sav' && item.type === 'retiro';
+        return item._scope === scope;
+      };
+
       function renderUnifiedHistory() {
         const all = getAllUnifiedMovements();
+        const td = today();
+        const curYm = td.slice(0, 7);
+        const prevYm = addMonth(curYm, -1);
+
         $('f-search').value = fState.q;
         $('f-clear').classList.toggle('hidden', !fState.q);
         $('f-date').value = fState.date;
         $('f-drawer').classList.toggle('hidden', !fState.open);
+        $('f-toggle').setAttribute('aria-expanded', String(!!fState.open));
 
-        const sp = $('f-scope-pills');
-        sp.innerHTML = '';
-        SCOPES.forEach((sc) => {
-          const on = fState.scope === sc.id;
-          const b = document.createElement('button');
-          b.type = 'button';
-          b.className = `tap-scale px-3.5 py-2 rounded-full text-xs font-semibold whitespace-nowrap cursor-pointer transition-colors flex-none ${on ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'bg-[var(--content)] text-[var(--foreground)] hover:bg-[var(--secondary)]'}`;
-          b.textContent = sc.label;
-          b.onclick = () => { fState.scope = sc.id; fState.cat = 'all'; movShown = movStep; renderUnifiedHistory(); };
-          sp.appendChild(b);
-        });
+        // 1. Desplegable de Tipo de movimiento
+        const scopeSel = $('f-scope-sel');
+        scopeSel.innerHTML = SCOPES.map((sc) => `<option value="${sc.id}" ${fState.scope === sc.id ? 'selected' : ''}>${esc(sc.label)}</option>`).join('');
 
-        const activeFiltersCount = [fState.month, fState.date, fState.cat !== 'all', fState.acct !== 'all', fState.pago !== 'all'].filter(Boolean).length;
-        $('f-badge').textContent = String(activeFiltersCount);
-        $('f-badge').classList.toggle('hidden', activeFiltersCount === 0);
+        // 2. Desplegable de Período / Mes / Día exacto
+        const pSel = $('f-period');
+        const months = Array.from(new Set(all.map((r) => r.date?.slice(0, 7)).filter(Boolean))).sort().reverse();
+        const activePeriodVal = (fState.date || fState.exactDateMode) ? 'exact_date' : (fState.period || (fState.month ? `ym:${fState.month}` : ''));
+        pSel.innerHTML = `
+          <option value="">📅 Todo el historial</option>
+          <option value="today" ${activePeriodVal === 'today' ? 'selected' : ''}>Hoy</option>
+          <option value="7d" ${activePeriodVal === '7d' ? 'selected' : ''}>Últimos 7 días</option>
+          <option value="this_month" ${activePeriodVal === 'this_month' ? 'selected' : ''}>Este mes</option>
+          <option value="last_month" ${activePeriodVal === 'last_month' ? 'selected' : ''}>Mes pasado</option>
+          ${months.map((ym) => `<option value="ym:${ym}" ${activePeriodVal === `ym:${ym}` ? 'selected' : ''}>${esc(monthLabel(ym))}</option>`).join('')}
+          <option value="exact_date" ${activePeriodVal === 'exact_date' ? 'selected' : ''}>📆 Día exacto…</option>
+        `;
+        $('f-date-row').classList.toggle('hidden', !(fState.date || fState.exactDateMode));
 
-        const mSel = $('f-month');
-        mSel.innerHTML = '<option value="">Todos los meses</option>';
-        const months = new Set(all.map((r) => r.date?.slice(0, 7)).filter(Boolean));
-        Array.from(months).sort().reverse().forEach((ym) => {
-          const o = document.createElement('option');
-          o.value = ym;
-          o.textContent = monthLabel(ym);
-          if (fState.month === ym) o.selected = true;
-          mSel.appendChild(o);
-        });
+        const scopeItems = all.filter((item) => matchesScope(item, fState.scope));
 
-        const dc = $('f-dynamic-chips');
-        dc.innerHTML = '';
-        const addChipRow = (lbl, items, cur, onPick) => {
-          if (items.length <= 1) return;
-          const d = document.createElement('div');
-          d.className = 'space-y-1.5';
-          d.innerHTML = `<div class="text-xs font-medium text-[var(--muted-foreground)]">${esc(lbl)}</div>`;
-          const r = document.createElement('div');
-          r.className = 'flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5';
-          items.forEach((it) => {
-            const b = document.createElement('button');
-            b.type = 'button';
-            b.className = `tap-scale px-3 py-1.5 rounded-full text-xs whitespace-nowrap cursor-pointer flex-none ${it.v === cur ? 'bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold' : 'bg-[var(--content)] text-[var(--foreground)] hover:bg-[var(--secondary)]'}`;
-            b.textContent = it.l;
-            b.onclick = () => { onPick(it.v); movShown = movStep; renderUnifiedHistory(); };
-            r.appendChild(b);
-          });
-          d.appendChild(r);
-          dc.appendChild(d);
-        };
-
-        const scopeItems = all.filter((item) => fState.scope === 'all' || item._scope === fState.scope);
+        // 3. Desplegable de Categoría / Meta
+        const catSel = $('f-quick-cat');
+        const catWrap = $('f-quick-cat-wrap');
+        const isSavScope = ['sav', 'sav_dep', 'sav_ret'].includes(fState.scope);
         const catSet = Array.from(new Set(scopeItems.filter((i) => fState.scope === 'goal' || i._source === 'rows').map((i) => i.cat).filter(Boolean)));
-        if (catSet.length && fState.scope !== 'sav' && fState.scope !== 'sub') {
-          addChipRow(fState.scope === 'goal' ? 'Meta' : 'Categoría', [{ v: 'all', l: 'Todas' }, ...catSet.map((c) => ({ v: c, l: c }))], fState.cat, (v) => { fState.cat = v; });
+        if (catSet.length && !isSavScope && fState.scope !== 'sub') {
+          catWrap.classList.remove('hidden');
+          catWrap.removeAttribute('aria-hidden');
+          $('f-quick-cat-lbl').textContent = fState.scope === 'goal' ? 'Meta' : 'Categoría';
+          const lblAll = fState.scope === 'goal' ? '🎯 Todas las metas' : '🏷️ Todas las categorías';
+          catSel.innerHTML = `<option value="all">${lblAll}</option>` + catSet.map((c) => `<option value="${esc(c)}" ${fState.cat === c ? 'selected' : ''}>${esc((CAT_ICONS[c] ? CAT_ICONS[c] + ' ' : '') + c)}</option>`).join('');
+        } else {
+          catWrap.classList.add('hidden');
+          catWrap.setAttribute('aria-hidden', 'true');
+          fState.cat = 'all';
         }
+
+        // 4. Desplegable de Cuenta / Tarjeta
+        const acctSel = $('f-quick-acct');
+        const acctWrap = $('f-quick-acct-wrap');
         const acctSet = Array.from(new Set(scopeItems.map((i) => i._acct).filter((a) => a && a !== 'Metas')));
-        addChipRow('Cuenta o tarjeta', [{ v: 'all', l: 'Todas' }, ...acctSet.map((a) => ({ v: a, l: a }))], fState.acct, (v) => { fState.acct = v; });
-
-        const pagoSet = Array.from(new Set(scopeItems.map((i) => i.pago).filter(Boolean)));
-        if (pagoSet.length > 1) {
-          addChipRow('Forma de pago', [{ v: 'all', l: 'Todas' }, ...pagoSet.map((p) => ({ v: p, l: p }))], fState.pago, (v) => { fState.pago = v; });
+        if (acctSet.length) {
+          acctWrap.classList.remove('hidden');
+          acctSel.innerHTML = `<option value="all">🏦 Todas las cuentas</option>` + acctSet.map((a) => `<option value="${esc(a)}" ${fState.acct === a ? 'selected' : ''}>${esc(a)}</option>`).join('');
+        } else {
+          acctWrap.classList.add('hidden');
+          fState.acct = 'all';
         }
 
+        // 5. Desplegable de Forma de Pago
+        const pagoSel = $('f-quick-pago');
+        const pagoWrap = $('f-quick-pago-wrap');
+        const pagoSet = Array.from(new Set(scopeItems.map((i) => i.pago).filter(Boolean)));
+        if (pagoSet.length > 0) {
+          pagoWrap.classList.remove('hidden');
+          pagoSel.innerHTML = `<option value="all">💳 Todas las formas</option>` + pagoSet.map((p) => `<option value="${esc(p)}" ${fState.pago === p ? 'selected' : ''}>${esc((PAGO_ICONS[p] ? PAGO_ICONS[p] + ' ' : '') + p)}</option>`).join('');
+        } else {
+          pagoWrap.classList.add('hidden');
+          fState.pago = 'all';
+        }
+
+        // 6. Rango de monto y Ordenar
+        $('f-amt-range').value = fState.amtRange || 'all';
+        $('f-sort').value = fState.sort || 'newest';
+
+        // Etiquetas activas + Contador en el icono de filtro
         const tagsBox = $('f-tags');
         tagsBox.innerHTML = '';
         const tags = [];
+        if (fState.scope !== 'all') {
+          const scObj = SCOPES.find((s) => s.id === fState.scope);
+          tags.push({ l: scObj ? scObj.label : fState.scope, fn: () => { fState.scope = 'all'; fState.cat = 'all'; } });
+        }
+        if (fState.period) tags.push({ l: PERIOD_LABELS[fState.period] || fState.period, fn: () => { fState.period = ''; } });
         if (fState.month) tags.push({ l: monthLabel(fState.month), fn: () => { fState.month = ''; } });
-        if (fState.date) tags.push({ l: fmtDate(fState.date), fn: () => { fState.date = ''; } });
+        if (fState.date) tags.push({ l: `Día: ${fmtDate(fState.date)}`, fn: () => { fState.date = ''; fState.exactDateMode = false; } });
         if (fState.cat !== 'all') tags.push({ l: fState.cat, fn: () => { fState.cat = 'all'; } });
         if (fState.acct !== 'all') tags.push({ l: fState.acct, fn: () => { fState.acct = 'all'; } });
         if (fState.pago !== 'all') tags.push({ l: fState.pago, fn: () => { fState.pago = 'all'; } });
-        tagsBox.classList.toggle('hidden', tags.length === 0);
+        if (fState.amtRange && fState.amtRange !== 'all') tags.push({ l: AMT_RANGE_LABELS[fState.amtRange] || fState.amtRange, fn: () => { fState.amtRange = 'all'; } });
+        if (fState.sort && fState.sort !== 'newest') tags.push({ l: SORT_LABELS[fState.sort] || fState.sort, fn: () => { fState.sort = 'newest'; } });
+
+        const activeCount = tags.length;
+        $('f-badge').textContent = String(activeCount);
+        $('f-badge').classList.toggle('hidden', activeCount === 0);
+        $('f-toggle').classList.toggle('border-[var(--primary)]', fState.open || activeCount > 0);
+        $('f-toggle').classList.toggle('bg-[var(--secondary)]/60', activeCount > 0);
+
+        const hasAnyFilter = tags.length > 0 || !!fState.q;
+        tagsBox.classList.toggle('hidden', !hasAnyFilter);
 
         tags.forEach((tg) => {
           const b = document.createElement('button');
           b.type = 'button';
-          b.className = 'tap-scale px-3 py-1 rounded-full bg-[var(--secondary)] text-[var(--primary)] text-xs font-semibold cursor-pointer';
+          b.className = 'tap-scale min-h-[34px] px-3 py-1 rounded-full bg-[var(--secondary)] text-[var(--primary)] text-xs font-semibold cursor-pointer';
           b.textContent = `${tg.l} ×`;
           b.onclick = () => { tg.fn(); movShown = movStep; renderUnifiedHistory(); };
           tagsBox.appendChild(b);
         });
-        if (tags.length || fState.q || fState.scope !== 'all') {
+        if (hasAnyFilter) {
           const rst = document.createElement('button');
           rst.type = 'button';
-          rst.className = 'text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)] underline cursor-pointer ml-1 py-1';
-          rst.textContent = 'Restablecer';
+          rst.className = 'tap-scale min-h-[34px] px-3 py-1 rounded-full bg-[var(--content)] border border-[var(--border)] text-xs font-semibold text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer';
+          rst.textContent = 'Limpiar todo';
           rst.onclick = () => {
-            fState = { scope: 'all', q: '', month: '', date: '', cat: 'all', acct: 'all', pago: 'all', open: fState.open };
+            fState = { scope: 'all', q: '', period: '', month: '', date: '', exactDateMode: false, cat: 'all', acct: 'all', pago: 'all', amtRange: 'all', sort: 'newest', open: fState.open };
             movShown = movStep;
             renderUnifiedHistory();
           };
           tagsBox.appendChild(rst);
         }
 
-        const q = fState.q.trim().toLowerCase();
-        const filtered = all.filter((item) => {
-          if (fState.scope !== 'all' && item._scope !== fState.scope) return false;
+        const q = normStr(fState.q);
+        const sevenDaysAgo = addDays(td, -6);
+        let filtered = all.filter((item) => {
+          if (!matchesScope(item, fState.scope)) return false;
+          if (fState.period === 'today' && item.date !== td) return false;
+          if (fState.period === '7d' && (item.date < sevenDaysAgo || item.date > td)) return false;
+          if (fState.period === 'this_month' && item.date?.slice(0, 7) !== curYm) return false;
+          if (fState.period === 'last_month' && item.date?.slice(0, 7) !== prevYm) return false;
           if (fState.month && item.date?.slice(0, 7) !== fState.month) return false;
           if (fState.date && item.date !== fState.date) return false;
           if (fState.cat !== 'all' && item.cat !== fState.cat) return false;
           if (fState.acct !== 'all' && item._acct !== fState.acct) return false;
           if (fState.pago !== 'all' && item.pago !== fState.pago) return false;
+          if (fState.amtRange === 'lt200' && !(item.amt < 200)) return false;
+          if (fState.amtRange === '200_1000' && !(item.amt >= 200 && item.amt <= 1000)) return false;
+          if (fState.amtRange === '1000_5000' && !(item.amt > 1000 && item.amt <= 5000)) return false;
+          if (fState.amtRange === 'gt5000' && !(item.amt > 5000)) return false;
           if (q) {
-            const hay = [item._title, item.cat, item.note, item._acct, item._badge, item.pago, item.date, String(item.amt)].filter(Boolean).join(' ').toLowerCase();
+            const hay = normStr([item._title, item.cat, item.note, item._acct, item._badge, item.pago, item.date, String(item.amt)].filter(Boolean).join(' '));
             if (!hay.includes(q)) return false;
           }
           return true;
         });
+
+        if (fState.sort === 'oldest') {
+          filtered = filtered.slice().sort((a, b) => (a.date > b.date ? 1 : a.date < b.date ? -1 : a.id - b.id));
+        } else if (fState.sort === 'amt_desc') {
+          filtered = filtered.slice().sort((a, b) => b.amt - a.amt || (a.date < b.date ? 1 : -1));
+        } else if (fState.sort === 'amt_asc') {
+          filtered = filtered.slice().sort((a, b) => a.amt - b.amt || (a.date < b.date ? 1 : -1));
+        }
 
         const visibleItems = movStep === Infinity ? filtered : filtered.slice(0, movShown);
         const remaining = filtered.length - visibleItems.length;
@@ -2263,7 +2885,7 @@
         const res = $('f-results');
         res.innerHTML = '';
         if (!visibleItems.length) {
-          res.innerHTML = '<div class="py-10 text-center text-xs text-[var(--muted-foreground)]">Sin movimientos registrados aún.</div>';
+          res.innerHTML = '<div class="py-10 text-center text-xs text-[var(--muted-foreground)]">Sin movimientos con estos filtros.</div>';
         } else {
           appendGroupedRows(res, visibleItems);
         }
@@ -2287,12 +2909,55 @@
       $('f-more-btn').onclick = () => { movShown += movStep; renderUnifiedHistory(); };
       $('f-all-btn').onclick = () => { movShown = Infinity; renderUnifiedHistory(); };
       $('f-toggle').onclick = () => { fState.open = !fState.open; renderUnifiedHistory(); };
+      $('f-done-btn').onclick = () => { fState.open = false; renderUnifiedHistory(); };
+      $('f-reset-btn').onclick = () => {
+        fState = { scope: 'all', q: '', period: '', month: '', date: '', exactDateMode: false, cat: 'all', acct: 'all', pago: 'all', amtRange: 'all', sort: 'newest', open: true };
+        movShown = movStep;
+        renderUnifiedHistory();
+      };
       $('f-search').oninput = (e) => { fState.q = e.target.value; movShown = movStep; renderUnifiedHistory(); };
       $('f-clear').onclick = () => { fState.q = ''; movShown = movStep; renderUnifiedHistory(); };
-      $('f-month').onchange = (e) => { fState.month = e.target.value; if (fState.month && fState.date) fState.date = ''; movShown = movStep; renderUnifiedHistory(); };
-      $('f-date').onchange = (e) => { fState.date = e.target.value; if (fState.date) fState.month = ''; movShown = movStep; renderUnifiedHistory(); };
+      $('f-scope-sel').onchange = (e) => {
+        fState.scope = e.target.value;
+        fState.cat = 'all';
+        movShown = movStep;
+        renderUnifiedHistory();
+      };
+      $('f-period').onchange = (e) => {
+        const v = e.target.value;
+        if (v === 'exact_date') {
+          fState.period = '';
+          fState.month = '';
+          fState.exactDateMode = true;
+          if (!fState.date) fState.date = today();
+        } else if (v.startsWith('ym:')) {
+          fState.period = '';
+          fState.month = v.slice(3);
+          fState.date = '';
+          fState.exactDateMode = false;
+        } else {
+          fState.period = v;
+          fState.month = '';
+          fState.date = '';
+          fState.exactDateMode = false;
+        }
+        movShown = movStep;
+        renderUnifiedHistory();
+      };
+      $('f-quick-cat').onchange = (e) => { fState.cat = e.target.value; movShown = movStep; renderUnifiedHistory(); };
+      $('f-quick-acct').onchange = (e) => { fState.acct = e.target.value; movShown = movStep; renderUnifiedHistory(); };
+      $('f-quick-pago').onchange = (e) => { fState.pago = e.target.value; movShown = movStep; renderUnifiedHistory(); };
+      $('f-amt-range').onchange = (e) => { fState.amtRange = e.target.value; movShown = movStep; renderUnifiedHistory(); };
+      $('f-sort').onchange = (e) => { fState.sort = e.target.value; movShown = movStep; renderUnifiedHistory(); };
+      $('f-date').onchange = (e) => {
+        fState.date = e.target.value;
+        fState.exactDateMode = !!fState.date;
+        if (fState.date) { fState.month = ''; fState.period = ''; }
+        movShown = movStep;
+        renderUnifiedHistory();
+      };
       $('jump-all-movs').onclick = () => {
-        fState = { scope: 'all', q: '', month: '', date: '', cat: 'all', acct: 'all', pago: 'all', open: false };
+        fState = { scope: 'all', q: '', period: '', month: '', date: '', exactDateMode: false, cat: 'all', acct: 'all', pago: 'all', amtRange: 'all', sort: 'newest', open: false };
         movShown = movStep;
         switchView('historial');
       };
@@ -2496,9 +3161,10 @@
       };
 
       // =========================================================================
-      // 12. MODAL DE TRANSACCIONES
+      // 12. MODAL DE TRANSACCIONES (DESPLEGABLES LIMPIOS)
       // =========================================================================
-      let txCtx = { type: 'gasto', cat: '', pago: 'Débito', acct: '', isRecurrent: false };
+      let txCtx = { type: 'gasto', cat: '', pago: 'Débito', acct: '', isRecurrent: false, openDd: null };
+      let txSubSearchCtrl = null;
 
       function catsFor(t) {
         if (t === 'gdep' || t === 'gret') return state.gdef.map((g) => g.cat);
@@ -2507,74 +3173,203 @@
         return CATS[t];
       }
 
+      function setTxOpenDropdown(which) {
+        txCtx.openDd = txCtx.openDd === which ? null : which;
+        const groups = [
+          { key: 'cat', menu: $('tx-cat-menu'), chev: $('tx-cat-chev') },
+          { key: 'pago', menu: $('tx-pago-menu'), chev: $('tx-pago-chev') },
+          { key: 'acct', menu: $('tx-acct-menu'), chev: $('tx-acct-chev') }
+        ];
+        groups.forEach((g) => {
+          const on = txCtx.openDd === g.key;
+          if (g.menu) g.menu.classList.toggle('hidden', !on);
+          if (g.chev) g.chev.style.transform = on ? 'rotate(180deg)' : '';
+        });
+      }
+
+      $('tx-cat-trigger').onclick = () => setTxOpenDropdown('cat');
+      $('tx-pago-trigger').onclick = () => setTxOpenDropdown('pago');
+      $('tx-acct-trigger').onclick = () => setTxOpenDropdown('acct');
+
+      function renderDropdownOptions(menuEl, options, selectedVal, onPick) {
+        menuEl.innerHTML = '';
+        options.forEach((opt) => {
+          const on = opt.value === selectedVal;
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = `w-full px-3.5 py-2.5 min-h-[46px] sm:min-h-[38px] sm:py-2 rounded-xl flex items-center justify-between gap-2 text-left text-sm sm:text-xs cursor-pointer transition-colors ${on ? 'bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold' : 'text-[var(--foreground)] hover:bg-[var(--content)]'}`;
+          b.innerHTML = `
+            <span class="flex items-center gap-2 min-w-0">
+              ${opt.ico ? `<span class="text-sm flex-none">${esc(opt.ico)}</span>` : ''}
+              <span class="truncate">${esc(opt.label)}</span>
+            </span>
+            <span class="flex items-center gap-1.5 flex-none">
+              ${opt.sub ? `<span class="text-[11px] ${on ? 'text-[var(--primary-foreground)]/85' : 'text-[var(--muted-foreground)]'} tabular-nums">${esc(opt.sub)}</span>` : ''}
+              ${on ? '<span>✓</span>' : ''}
+            </span>
+          `;
+          b.onclick = () => {
+            txCtx.openDd = null;
+            onPick(opt.value);
+          };
+          menuEl.appendChild(b);
+        });
+      }
+
       function syncRecurrentUI() {
         const showSubBox = txCtx.type === 'gasto' && txCtx.cat === 'Suscripciones';
+        $('tx-sub-picker-wrap').classList.toggle('hidden', !showSubBox);
         $('tx-sub-box').classList.toggle('hidden', !showSubBox);
+        $('tx-note-wrap').classList.toggle('hidden', showSubBox);
         $('tx-sub-day-wrap').classList.toggle('hidden', !txCtx.isRecurrent);
         document.querySelectorAll('[data-rec-yn]').forEach((b) => {
           const on = (b.getAttribute('data-rec-yn') === 'si') === txCtx.isRecurrent;
-          b.className = `rec-btn tap-scale px-3.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer ${on ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'bg-[var(--card)] text-[var(--muted-foreground)]'}`;
+          b.className = `rec-btn tap-scale px-3 py-1 rounded-lg text-xs font-semibold cursor-pointer ${on ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'text-[var(--muted-foreground)]'}`;
         });
-        $('tx-note').placeholder = showSubBox && txCtx.isRecurrent
-          ? 'Nombre (ej. Netflix, Spotify)'
-          : txCtx.type === 'ngoal' ? 'Nombre de la meta' : 'Nota (opcional)';
+        $('tx-note').placeholder = txCtx.type === 'ngoal' ? 'Nombre de la meta' : 'Nota (opcional)';
       }
 
       document.querySelectorAll('[data-rec-yn]').forEach((b) => {
         b.onclick = () => { txCtx.isRecurrent = b.getAttribute('data-rec-yn') === 'si'; syncRecurrentUI(); };
       });
 
-      function renderChipList(container, items, selectedVal, onSelect) {
-        container.innerHTML = '';
-        items.forEach((val) => {
-          const b = document.createElement('button');
-          b.type = 'button';
-          b.className = `tap-scale px-3.5 py-2 rounded-full text-xs font-medium cursor-pointer ${selectedVal === val ? 'bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold' : 'bg-[var(--content)] hover:bg-[var(--secondary)]'}`;
-          b.textContent = val;
-          b.onclick = () => onSelect(val);
-          container.appendChild(b);
-        });
-      }
-
-      function renderTxChips() {
+      function renderTxDropdowns() {
         const t = txCtx.type, isExp = t === 'gasto', two = isExp || t === 'ingreso';
+        const balMap = totals().by;
+
+        // 1. Desplegable principal (Categoría / Cuenta / Tipo de meta)
+        const lblMap = {
+          gasto: 'Categoría',
+          ingreso: 'Categoría',
+          deposito: 'Cuenta destino',
+          retiro: 'Cuenta origen',
+          gdep: 'Meta destino',
+          gret: 'Meta origen',
+          ngoal: 'Tipo de meta'
+        };
+        $('tx-cat-lbl').textContent = lblMap[t] || 'Categoría';
+        const isSubscriptionFlow = t === 'gasto' && txCtx.cat === 'Suscripciones';
+        $('tx-cat-dd').classList.toggle('hidden', isSubscriptionFlow);
+
+        const cList = catsFor(t);
+        if (!cList.includes(txCtx.cat)) txCtx.cat = cList[0] || '';
+
+        const catOptions = cList.map((val) => {
+          if (t === 'deposito' || t === 'retiro') {
+            return { value: val, label: val, ico: val === 'Efectivo' ? '💵' : '🏦', sub: fm(balMap[val] || 0) };
+          }
+          if (t === 'gdep' || t === 'gret') {
+            return { value: val, label: val, ico: goalIconByName(val), sub: fm(goalBal(val)) };
+          }
+          if (t === 'ngoal') {
+            return { value: val, label: val.replace(/^[^\s]+\s/, ''), ico: val.split(' ')[0] };
+          }
+          return { value: val, label: val, ico: CAT_ICONS[val] || '📌' };
+        });
+
+        const curCatOpt = catOptions.find((o) => o.value === txCtx.cat);
+        $('tx-cat-val').textContent = curCatOpt ? `${curCatOpt.ico ? curCatOpt.ico + ' ' : ''}${curCatOpt.label}` : 'Seleccionar';
+        renderDropdownOptions($('tx-cat-menu'), catOptions, txCtx.cat, (c) => {
+          txCtx.cat = c;
+          renderTxDropdowns();
+        });
+
+        // 2. Desplegable Forma de pago (solo en Gasto)
         $('tx-pago-wrap').classList.toggle('hidden', !isExp);
         if (isExp) {
           const pList = Object.keys(state.cards).length ? ['Débito', 'Efectivo', 'Crédito'] : ['Débito', 'Efectivo'];
           if (!state.banks.length && pList.includes('Débito')) pList.splice(pList.indexOf('Débito'), 1);
           if (!pList.includes(txCtx.pago)) txCtx.pago = pList[0];
-          renderChipList($('tx-pago-chips'), pList, txCtx.pago, (p) => {
+
+          const pagoOpts = pList.map((p) => ({ value: p, label: p, ico: PAGO_ICONS[p] || '💳' }));
+          $('tx-pago-val').textContent = `${PAGO_ICONS[txCtx.pago] || '💳'} ${txCtx.pago}`;
+          renderDropdownOptions($('tx-pago-menu'), pagoOpts, txCtx.pago, (p) => {
             txCtx.pago = p;
             txCtx.acct = p === 'Efectivo' ? 'Efectivo' : (p === 'Crédito' ? Object.keys(state.cards)[0] : state.banks[0]) || 'Efectivo';
-            renderTxChips();
+            renderTxDropdowns();
           });
         }
 
-        const cList = catsFor(t);
-        if (!cList.includes(txCtx.cat)) txCtx.cat = cList[0] || '';
-        renderChipList($('tx-cat-chips'), cList, txCtx.cat, (c) => {
-          txCtx.cat = c;
-          renderTxChips();
-        });
-
+        // 3. Desplegable Cuenta o Tarjeta
         const showA = two && !(isExp && txCtx.pago === 'Efectivo');
         $('tx-acct-wrap').classList.toggle('hidden', !showA);
         if (showA) {
-          $('tx-acct-lbl').textContent = t === 'ingreso' ? 'Cuenta' : txCtx.pago === 'Crédito' ? 'Tarjeta' : 'Cuenta';
-          const avail = !isExp ? getAccts() : txCtx.pago === 'Crédito' ? Object.keys(state.cards) : state.banks;
+          const isCred = isExp && txCtx.pago === 'Crédito';
+          $('tx-acct-lbl').textContent = t === 'ingreso' ? 'Cuenta destino' : isCred ? 'Tarjeta' : 'Cuenta';
+          const avail = !isExp ? getAccts() : isCred ? Object.keys(state.cards) : state.banks;
           if (!avail.includes(txCtx.acct)) txCtx.acct = avail[0] || '';
-          renderChipList($('tx-acct-chips'), avail, txCtx.acct, (a) => {
+
+          const acctOpts = avail.map((a) => {
+            if (isCred) {
+              const info = state.cards[a] || { day: 15, limit: 0, used: 0 };
+              const lim = Number(info.limit || 0);
+              const cyc = cycle(info.day);
+              const cycSpent = state.rows.reduce((s, r) => (r.type === 'gasto' && r.pago === 'Crédito' && r.acct === a && r.date > cyc.start && r.date <= cyc.end ? s + r.amt : s), 0);
+              const disp = lim > 0 ? Math.max(0, r2(lim - Number(info.used || 0) - cycSpent)) : null;
+              return { value: a, label: a, ico: '💳', sub: disp !== null ? `Disp: ${fm(disp)}` : '' };
+            }
+            return { value: a, label: a, ico: a === 'Efectivo' ? '💵' : '🏦', sub: fm(balMap[a] || 0) };
+          });
+
+          const curAcctOpt = acctOpts.find((o) => o.value === txCtx.acct);
+          $('tx-acct-val').textContent = curAcctOpt ? `${curAcctOpt.ico} ${curAcctOpt.label}` : 'Seleccionar';
+          renderDropdownOptions($('tx-acct-menu'), acctOpts, txCtx.acct, (a) => {
             txCtx.acct = a;
-            renderTxChips();
+            renderTxDropdowns();
           });
         }
+
+        // Mantener estado de apertura de cada menú desplegable
+        const groups = [
+          { key: 'cat', menu: $('tx-cat-menu'), chev: $('tx-cat-chev') },
+          { key: 'pago', menu: $('tx-pago-menu'), chev: $('tx-pago-chev') },
+          { key: 'acct', menu: $('tx-acct-menu'), chev: $('tx-acct-chev') }
+        ];
+        groups.forEach((g) => {
+          const on = txCtx.openDd === g.key;
+          g.menu.classList.toggle('hidden', !on);
+          g.chev.style.transform = on ? 'rotate(180deg)' : '';
+        });
+
         syncRecurrentUI();
       }
 
-      function openTxModal(rawType, pre) {
+      function syncTxTypeTabs(t, isSubShortcut) {
+        const showTabs = false;
+        $('tx-type-tabs').classList.toggle('hidden', !showTabs);
+        if (!showTabs) return;
+        document.querySelectorAll('[data-tx-switch]').forEach((btn) => {
+          const sw = btn.getAttribute('data-tx-switch');
+          const on = sw === t;
+          const activeTone = sw === 'gasto'
+            ? 'bg-[var(--error)] text-white shadow-xs'
+            : sw === 'ingreso'
+              ? 'bg-[var(--success)] text-white shadow-xs'
+              : 'bg-[var(--primary)] text-[var(--primary-foreground)] shadow-xs';
+          btn.className = `tx-sw-btn tap-scale min-h-[40px] rounded-xl text-xs font-semibold cursor-pointer transition-all ${on ? activeTone : 'text-[var(--muted-foreground)] hover:text-[var(--foreground)]'}`;
+        });
+      }
+
+      function syncTxDateQuickBtns() {
+        const cur = $('tx-date').value;
+        const td = today();
+        const yd = addDays(td, -1);
+        $('tx-date-today').className = `tap-scale h-8 px-2.5 rounded-lg border text-xs font-semibold cursor-pointer ${cur === td ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]' : 'bg-[var(--card)] border-[var(--border)] text-[var(--foreground)]'}`;
+        $('tx-date-yesterday').className = `tap-scale h-8 px-2.5 rounded-lg border text-xs font-semibold cursor-pointer ${cur === yd ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]' : 'bg-[var(--card)] border-[var(--border)] text-[var(--foreground)]'}`;
+      }
+
+      $('tx-date-today').onclick = () => { $('tx-date').value = today(); syncTxDateQuickBtns(); };
+      $('tx-date-yesterday').onclick = () => { $('tx-date').value = addDays(today(), -1); syncTxDateQuickBtns(); };
+      $('tx-date').onchange = syncTxDateQuickBtns;
+
+      function openTxModal(rawType, pre, preserveInputs = false) {
         const isSubShortcut = rawType === 'gasto-sub';
         const t = isSubShortcut ? 'gasto' : rawType;
         if ((t === 'gdep' || t === 'gret') && !state.gdef.length) return toast('Primero crea una meta');
+
+        const prevAmt = preserveInputs ? $('tx-amt').value : '';
+        const prevNote = preserveInputs ? $('tx-note').value : '';
+        const prevDate = preserveInputs && $('tx-date').value ? $('tx-date').value : today();
 
         const hasCards = Object.keys(state.cards).length > 0;
         txCtx = {
@@ -2582,7 +3377,8 @@
           cat: isSubShortcut ? 'Suscripciones' : (pre || catsFor(t)[0] || ''),
           pago: isSubShortcut && hasCards ? 'Crédito' : 'Débito',
           acct: isSubShortcut && hasCards ? Object.keys(state.cards)[0] : (state.banks[0] || 'Efectivo'),
-          isRecurrent: isSubShortcut
+          isRecurrent: isSubShortcut,
+          openDd: null
         };
 
         const titles = {
@@ -2595,25 +3391,57 @@
           ngoal: 'Nueva meta personal'
         };
         $('tx-title').textContent = titles[t];
-        $('tx-amt').value = '';
-        $('tx-note').value = '';
+        $('tx-amt').value = prevAmt;
+        $('tx-note').value = prevNote;
         $('tx-day').value = isSubShortcut ? '15' : '';
         $('tx-amt').placeholder = t === 'ngoal' ? 'Objetivo $ (opcional)' : '0.00';
         $('tx-date-wrap').classList.toggle('hidden', t === 'ngoal' || isSubShortcut);
-        $('tx-date').value = today();
+        $('tx-date').value = prevDate;
         $('tx-date').max = today();
+        syncTxDateQuickBtns();
+        syncTxTypeTabs(t, isSubShortcut);
 
-        renderTxChips();
-        openModal('tx-modal');
-        setTimeout(() => $(t === 'ngoal' || isSubShortcut ? 'tx-note' : 'tx-amt').focus(), 60);
+        txSubSearchCtrl = createSearchDropdown({
+          host: $('tx-sub-search-host'),
+          inputId: 'tx-sub-name',
+          placeholder: 'Ej. Netflix, Spotify, Game Pass...',
+          items: POPULAR_SUBS,
+          initialValue: '',
+          topCount: 10,
+          maxLen: 40,
+          onSelect: () => {
+            if (!$('tx-amt').value) $('tx-amt').focus();
+          }
+        });
+
+        renderTxDropdowns();
+        if (!preserveInputs) {
+          openModal('tx-modal');
+          setTimeout(() => {
+            if (t === 'ngoal') $('tx-note').focus();
+            else if (isSubShortcut && txSubSearchCtrl) txSubSearchCtrl.input.focus();
+            else $('tx-amt').focus();
+          }, 60);
+        }
       }
+
+      document.querySelectorAll('[data-tx-switch]').forEach((b) => {
+        b.onclick = () => openTxModal(b.getAttribute('data-tx-switch'), null, true);
+      });
+
+      $('btn-account-deposit').onclick = () => openTxModal('deposito');
+      $('btn-account-withdraw').onclick = () => openTxModal('retiro');
 
       document.querySelectorAll('[data-open-tx]').forEach((b) => {
         b.onclick = () => openTxModal(b.getAttribute('data-open-tx'));
       });
 
       $('tx-save').onclick = () => {
-        const t = txCtx.type, v = parseFloat($('tx-amt').value), note = $('tx-note').value.trim(), dt = $('tx-date').value || today();
+        const t = txCtx.type, v = parseFloat($('tx-amt').value);
+        const isSubCat = t === 'gasto' && txCtx.cat === 'Suscripciones';
+        const subTyped = ($('tx-sub-name')?.value || '').trim();
+        const note = isSubCat ? (subTyped || $('tx-note').value.trim()) : $('tx-note').value.trim();
+        const dt = $('tx-date').value || today();
 
         if (t === 'ngoal') {
           if (!note) return toast('Escribe el nombre');
@@ -2630,9 +3458,9 @@
 
         if (!(v > 0)) return toast('Ingresa un monto mayor a cero');
 
-        if (t === 'gasto' && txCtx.cat === 'Suscripciones' && txCtx.isRecurrent) {
+        if (isSubCat && txCtx.isRecurrent) {
           const dy = parseInt($('tx-day').value, 10);
-          if (!note) return toast('Escribe el nombre de la suscripción');
+          if (!note) return toast('Selecciona o escribe la suscripción');
           if (!(dy >= 1 && dy <= 31)) return toast('Día entre 1 y 31');
           const card = txCtx.pago === 'Efectivo' ? 'Efectivo' : txCtx.acct;
           const subObj = { id: uid(), name: note, amt: r2(v), day: dy, card, pago: txCtx.pago, start: today() };
@@ -2669,22 +3497,54 @@
       function openBankModal(editName) {
         const isEdit = !!editName;
         const R = isEdit ? (state.rates[editName] || { r1: 0, cap: 0, r2: 0 }) : { r1: 0, cap: 0, r2: 0 };
-        $('acct-m-title').textContent = isEdit ? `Cuenta · ${editName}` : 'Nueva cuenta / débito';
+        $('acct-m-title').textContent = isEdit ? `Cuenta · ${editName}` : 'Nueva cuenta';
         $('acct-m-fields').innerHTML = `
-          ${!isEdit ? `<div><label class="block text-xs text-[var(--muted-foreground)] mb-1">Nombre del banco o cajita</label><input id="am-name" type="text" maxlength="32" placeholder="Ej. Nu, BBVA" class="input-field h-11 sm:h-10 px-3 text-sm sm:text-xs"/></div>` : ''}
-          <div><label class="block text-xs text-[var(--muted-foreground)] mb-1">Tasa anual % (0 = sin rendimiento)</label><input id="am-r1" type="number" step="0.01" inputmode="decimal" min="0" value="${R.r1}" class="input-field h-11 sm:h-10 px-3 text-sm sm:text-xs"/></div>
-          <div class="grid grid-cols-2 gap-2">
-            <div><label class="block text-xs text-[var(--muted-foreground)] mb-1">Tope $ (0 = libre)</label><input id="am-cap" type="number" step="0.01" inputmode="decimal" min="0" value="${R.cap}" class="input-field h-11 sm:h-10 px-3 text-sm sm:text-xs"/></div>
-            <div><label class="block text-xs text-[var(--muted-foreground)] mb-1">Extra %</label><input id="am-r2" type="number" step="0.01" inputmode="decimal" min="0" value="${R.r2}" class="input-field h-11 sm:h-10 px-3 text-sm sm:text-xs"/></div>
+          ${!isEdit ? `<div><label class="block text-xs font-medium text-[var(--muted-foreground)] mb-1.5">Banco o cuenta</label><div id="am-bank-host"></div></div>` : ''}
+          <div class="p-3.5 rounded-2xl bg-[var(--content)] border border-[var(--border)] space-y-3">
+            <label class="flex items-center justify-between gap-3 min-h-[36px] cursor-pointer select-none">
+              <span class="text-sm sm:text-xs font-semibold">¿Esta cuenta genera interés anual?</span>
+              <span class="relative inline-flex items-center flex-none">
+                <input id="am-has-interest" type="checkbox" ${Number(R.r1 || 0) > 0 || Number(R.r2 || 0) > 0 ? 'checked' : ''} class="sr-only peer" />
+                <span class="w-11 h-6 rounded-full bg-[var(--border)] peer-checked:bg-[var(--primary)] transition-colors"></span>
+                <span class="absolute left-0.5 top-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform peer-checked:translate-x-5"></span>
+              </span>
+            </label>
+            <div id="am-interest-fields" class="${Number(R.r1 || 0) > 0 || Number(R.r2 || 0) > 0 ? '' : 'hidden'} space-y-3 pt-2.5 border-t border-[var(--border)]/60">
+              <div><label class="block text-xs font-medium text-[var(--muted-foreground)] mb-1.5">Tasa anual %</label><input id="am-r1" type="number" step="0.01" inputmode="decimal" min="0" value="${R.r1}" class="input-field h-12 sm:h-10 px-3.5 text-sm sm:text-xs"/></div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div><label class="block text-xs font-medium text-[var(--muted-foreground)] mb-1.5">Tope $ (0 = libre)</label><input id="am-cap" type="number" step="0.01" inputmode="decimal" min="0" value="${R.cap}" class="input-field h-12 sm:h-10 px-3.5 text-sm sm:text-xs"/></div>
+                <div><label class="block text-xs font-medium text-[var(--muted-foreground)] mb-1.5">Extra %</label><input id="am-r2" type="number" step="0.01" inputmode="decimal" min="0" value="${R.r2}" class="input-field h-12 sm:h-10 px-3.5 text-sm sm:text-xs"/></div>
+              </div>
+            </div>
           </div>
         `;
+        let bankCtrl = null;
+        if (!isEdit) {
+          bankCtrl = createSearchDropdown({
+            host: $('am-bank-host'),
+            inputId: 'am-name',
+            placeholder: 'Buscar banco (BBVA, Nu, Banamex...)',
+            items: POPULAR_BANKS,
+            initialValue: '',
+            topCount: 10,
+            maxLen: 32
+          });
+        }
+        const interestToggle = $('am-has-interest');
+        const interestFields = $('am-interest-fields');
+        interestToggle?.addEventListener('change', () => {
+          interestFields?.classList.toggle('hidden', !interestToggle.checked);
+        });
         $('acct-m-del').classList.toggle('hidden', !isEdit);
         onAcctDel = isEdit ? () => deleteBank(editName, () => closeModal('acct-modal')) : null;
         onAcctSave = () => {
           const nm = isEdit ? editName : $('am-name').value.trim();
-          if (!nm) return toast('Escribe el nombre');
+          if (!nm) return toast('Selecciona o escribe el banco');
           if (!isEdit && (nm.toLowerCase() === 'efectivo' || state.banks.some((b) => b.toLowerCase() === nm.toLowerCase()))) return toast('Ya existe');
-          const r1 = parseFloat($('am-r1').value) || 0, cap = parseFloat($('am-cap').value) || 0, r2v = parseFloat($('am-r2').value) || 0;
+          const hasInterest = $('am-has-interest')?.checked || false;
+          const r1 = hasInterest ? (parseFloat($('am-r1')?.value) || 0) : 0;
+          const cap = hasInterest ? (parseFloat($('am-cap')?.value) || 0) : 0;
+          const r2v = hasInterest ? (parseFloat($('am-r2')?.value) || 0) : 0;
           if (!isEdit) state.banks.push(nm);
           if (r1 > 0 || r2v > 0) state.rates[nm] = { r1, cap, r2: r2v };
           else delete state.rates[nm];
@@ -2700,24 +3560,83 @@
 
       function openCardModal(editName) {
         const isEdit = !!editName;
-        const info = isEdit ? state.cards[editName] : { day: 15, limit: 0 };
+        const info = isEdit ? state.cards[editName] : { day: 15, limit: 0, used: 0 };
+        const initUsed = Number(info.used || 0);
         $('acct-m-title').textContent = isEdit ? `Tarjeta · ${editName}` : 'Nueva tarjeta de crédito';
         $('acct-m-fields').innerHTML = `
-          ${!isEdit ? `<div><label class="block text-xs text-[var(--muted-foreground)] mb-1">Nombre de la tarjeta</label><input id="cm-name" type="text" maxlength="32" placeholder="Ej. BBVA Azul" class="input-field h-11 sm:h-10 px-3 text-sm sm:text-xs"/></div>` : ''}
-          <div><label class="block text-xs text-[var(--muted-foreground)] mb-1">Día de corte (1 a 31)</label><input id="cm-day" type="number" inputmode="numeric" min="1" max="31" value="${info.day}" class="input-field h-11 sm:h-10 px-3 text-sm sm:text-xs"/></div>
-          <div><label class="block text-xs text-[var(--muted-foreground)] mb-1">Límite de crédito $ (0 = sin límite)</label><input id="cm-lim" type="number" step="0.01" inputmode="decimal" min="0" value="${info.limit || 0}" class="input-field h-11 sm:h-10 px-3 text-sm sm:text-xs"/></div>
+          ${!isEdit ? `<div><label class="block text-xs font-medium text-[var(--muted-foreground)] mb-1.5">Banco o tarjeta</label><div id="cm-card-host"></div></div>` : ''}
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div><label class="block text-xs font-medium text-[var(--muted-foreground)] mb-1.5">Día de corte (1 a 31)</label><input id="cm-day" type="number" inputmode="numeric" min="1" max="31" value="${info.day}" class="input-field h-12 sm:h-10 px-3.5 text-sm sm:text-xs font-semibold tabular-nums"/></div>
+            <div><label class="block text-xs font-medium text-[var(--muted-foreground)] mb-1.5">Límite de crédito $</label><input id="cm-lim" type="number" step="0.01" inputmode="decimal" min="0" value="${info.limit || ''}" placeholder="0.00" class="input-field h-12 sm:h-10 px-3.5 text-sm sm:text-xs font-semibold tabular-nums"/></div>
+          </div>
+
+          <div class="p-3.5 rounded-2xl bg-[var(--content)] border border-[var(--border)] space-y-3">
+            <label class="flex items-center justify-between gap-3 min-h-[36px] cursor-pointer select-none">
+              <span class="text-sm sm:text-xs font-semibold">¿Ya tiene saldo utilizado?</span>
+              <span class="relative inline-flex items-center flex-none">
+                <input id="cm-has-used" type="checkbox" ${initUsed > 0 ? 'checked' : ''} class="sr-only peer" />
+                <span class="w-11 h-6 rounded-full bg-[var(--border)] peer-checked:bg-[var(--primary)] transition-colors"></span>
+                <span class="absolute left-0.5 top-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform peer-checked:translate-x-5"></span>
+              </span>
+            </label>
+            <div id="cm-used-wrap" class="${initUsed > 0 ? '' : 'hidden'} space-y-2 pt-2.5 border-t border-[var(--border)]/60">
+              <label for="cm-used" class="block text-xs font-medium text-[var(--muted-foreground)]">Saldo utilizado actual $</label>
+              <input id="cm-used" type="number" step="0.01" inputmode="decimal" min="0" value="${initUsed > 0 ? initUsed : ''}" placeholder="0.00" class="w-full h-12 sm:h-10 px-3.5 rounded-xl bg-[var(--card)] border border-[var(--border)] text-base sm:text-xs font-semibold tabular-nums" />
+              <div id="cm-avail-preview" class="text-xs text-[var(--muted-foreground)] tabular-nums"></div>
+            </div>
+          </div>
         `;
+
+        if (!isEdit) {
+          createSearchDropdown({
+            host: $('cm-card-host'),
+            inputId: 'cm-name',
+            placeholder: 'Buscar banco o tarjeta (BBVA, Nu...)',
+            items: POPULAR_CARDS,
+            initialValue: '',
+            topCount: 10,
+            maxLen: 32
+          });
+        }
+
+        const updateAvailPreview = () => {
+          const limVal = parseFloat($('cm-lim').value) || 0;
+          const usedVal = $('cm-has-used').checked ? (parseFloat($('cm-used').value) || 0) : 0;
+          const prevEl = $('cm-avail-preview');
+          if (!prevEl) return;
+          if (limVal > 0) {
+            const disp = Math.max(0, r2(limVal - usedVal));
+            prevEl.innerHTML = `Límite disponible estimado: <strong class="text-[var(--foreground)]">${fmt(disp)}</strong>`;
+          } else if (usedVal > 0) {
+            prevEl.innerHTML = `Saldo utilizado inicial: <strong class="text-[var(--foreground)]">${fmt(usedVal)}</strong>`;
+          } else {
+            prevEl.textContent = 'Se descontará de tu límite disponible.';
+          }
+        };
+
+        $('cm-has-used').onchange = () => {
+          const on = $('cm-has-used').checked;
+          $('cm-used-wrap').classList.toggle('hidden', !on);
+          updateAvailPreview();
+          if (on) setTimeout(() => $('cm-used').focus(), 40);
+        };
+        $('cm-lim').oninput = updateAvailPreview;
+        $('cm-used').oninput = updateAvailPreview;
+        updateAvailPreview();
+
         $('acct-m-del').classList.toggle('hidden', !isEdit);
         onAcctDel = isEdit ? () => deleteCard(editName, () => closeModal('acct-modal')) : null;
         onAcctSave = () => {
           const nm = isEdit ? editName : $('cm-name').value.trim();
           const dy = parseInt($('cm-day').value, 10), lim = parseFloat($('cm-lim').value) || 0;
-          if (!nm) return toast('Escribe el nombre');
+          const rawUsed = $('cm-has-used').checked ? (parseFloat($('cm-used').value) || 0) : 0;
+          if (!nm) return toast('Selecciona o escribe el nombre');
           if (!(dy >= 1 && dy <= 31)) return toast('Día entre 1 y 31');
           const cleanLim = Math.max(0, r2(lim));
-          state.cards[nm] = { day: dy, limit: cleanLim };
+          const cleanUsed = Math.max(0, r2(rawUsed));
+          state.cards[nm] = { day: dy, limit: cleanLim, used: cleanUsed };
           saveState();
-          putAcctOp({ nombre: nm, tipo: 'credito', dia_corte: dy, limite: cleanLim, tasa1: 0, tope: 0, tasa2: 0 });
+          putAcctOp({ nombre: nm, tipo: 'credito', dia_corte: dy, limite: cleanLim, tasa1: 0, tope: cleanUsed, tasa2: 0 });
           closeModal('acct-modal');
           renderAll();
           toast(isEdit ? 'Tarjeta actualizada' : 'Tarjeta agregada');
@@ -2736,17 +3655,29 @@
         ];
         $('acct-m-title').textContent = `Suscripción · ${sub.name}`;
         $('acct-m-fields').innerHTML = `
-          <div><label class="block text-xs text-[var(--muted-foreground)] mb-1">Nombre</label><input id="sm-name" type="text" maxlength="40" value="${esc(sub.name)}" class="input-field h-11 sm:h-10 px-3 text-sm sm:text-xs"/></div>
-          <div class="grid grid-cols-2 gap-2">
-            <div><label class="block text-xs text-[var(--muted-foreground)] mb-1">Monto mensual $</label><input id="sm-amt" type="number" step="0.01" inputmode="decimal" min="0" value="${sub.amt}" class="input-field h-11 sm:h-10 px-3 text-sm sm:text-xs"/></div>
-            <div><label class="block text-xs text-[var(--muted-foreground)] mb-1">Día cobro (1-31)</label><input id="sm-day" type="number" inputmode="numeric" min="1" max="31" value="${sub.day}" class="input-field h-11 sm:h-10 px-3 text-sm sm:text-xs"/></div>
+          <div><label class="block text-xs font-medium text-[var(--muted-foreground)] mb-1.5">Servicio / Suscripción</label><div id="sm-sub-host"></div></div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div><label class="block text-xs font-medium text-[var(--muted-foreground)] mb-1.5">Monto mensual $</label><input id="sm-amt" type="number" step="0.01" inputmode="decimal" min="0" value="${sub.amt}" class="input-field h-12 sm:h-10 px-3.5 text-sm sm:text-xs font-semibold tabular-nums"/></div>
+            <div><label class="block text-xs font-medium text-[var(--muted-foreground)] mb-1.5">Día de cobro (1 a 31)</label><input id="sm-day" type="number" inputmode="numeric" min="1" max="31" value="${sub.day}" class="input-field h-12 sm:h-10 px-3.5 text-sm sm:text-xs font-semibold tabular-nums"/></div>
           </div>
-          <div><label class="block text-xs text-[var(--muted-foreground)] mb-1">Método / Cuenta</label>
-            <select id="sm-acct" class="input-field h-11 sm:h-10 px-3 text-sm sm:text-xs">
-              ${allCards.map((c) => `<option value="${esc(c.val)}|${esc(c.pago)}" ${c.val === sub.card ? 'selected' : ''}>${esc(c.label)}</option>`).join('')}
-            </select>
+          <div><label class="block text-xs font-medium text-[var(--muted-foreground)] mb-1.5">Método / Cuenta</label>
+            <div class="relative">
+              <select id="sm-acct" class="input-field h-12 sm:h-10 pl-3.5 pr-9 text-sm sm:text-xs font-semibold appearance-none cursor-pointer">
+                ${allCards.map((c) => `<option value="${esc(c.val)}|${esc(c.pago)}" ${c.val === sub.card ? 'selected' : ''}>${esc(c.label)}</option>`).join('')}
+              </select>
+              <svg class="w-4 h-4 text-[var(--muted-foreground)] pointer-events-none absolute right-3 top-1/2 -translate-y-1/2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m6 9 6 6 6-6"/></svg>
+            </div>
           </div>
         `;
+        createSearchDropdown({
+          host: $('sm-sub-host'),
+          inputId: 'sm-name',
+          placeholder: 'Buscar suscripción...',
+          items: POPULAR_SUBS,
+          initialValue: sub.name,
+          topCount: 10,
+          maxLen: 40
+        });
         $('acct-m-del').classList.toggle('hidden', false);
         onAcctDel = () => deleteSub(subId, () => closeModal('acct-modal'));
         onAcctSave = () => {

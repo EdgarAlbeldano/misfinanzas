@@ -667,6 +667,18 @@
           <div id="tx-cat-menu" class="hidden p-2 border-t border-[var(--border)]/60 max-h-56 overflow-y-auto space-y-1 bg-[var(--card)]/45"></div>
         </div>
 
+        <div id="tx-goal-wrap" class="tx-dd-group hidden">
+          <button type="button" id="tx-goal-trigger" aria-expanded="false" class="w-full px-4 min-h-[52px] sm:min-h-[46px] py-2.5 flex items-center justify-between gap-3 text-left cursor-pointer hover:bg-[var(--card)]/50 transition-colors">
+            <span id="tx-goal-lbl" class="text-xs font-medium text-[var(--muted-foreground)] flex-none">Meta destino</span>
+            <span class="flex items-center gap-2 min-w-0">
+              <span id="tx-goal-val" class="text-sm font-semibold text-[var(--foreground)] truncate">Seleccionar meta</span>
+              <svg id="tx-goal-chev" class="w-4 h-4 text-[var(--muted-foreground)] flex-none transition-transform duration-150" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+            </span>
+          </button>
+          <div id="tx-goal-menu" class="hidden p-2 border-t border-[var(--border)]/60 max-h-56 overflow-y-auto space-y-1 bg-[var(--card)]/45"></div>
+          <p id="tx-goal-help" class="px-4 pb-3 text-xs text-[var(--muted-foreground)]"></p>
+        </div>
+
         <!-- Desplegable 2: Forma de pago (solo en Gasto) -->
         <div id="tx-pago-wrap" class="tx-dd-group hidden">
           <button type="button" id="tx-pago-trigger" class="w-full px-4 min-h-[52px] sm:min-h-[46px] py-2.5 flex items-center justify-between gap-3 text-left cursor-pointer hover:bg-[var(--card)]/50 transition-colors">
@@ -843,6 +855,7 @@
         gasto: ['Comida', 'Transporte', 'Hogar', 'Salud', 'Ocio', 'Compras', 'Suscripciones', 'Otros'],
         ingreso: ['Sueldo', 'Ventas', 'Regalo', 'Otros']
       };
+      const GOAL_LINK_CAT = 'Metas personales';
 
       const CAT_ICONS = {
         Comida: '🍔',
@@ -855,7 +868,8 @@
         Otros: '📦',
         Sueldo: '💼',
         Ventas: '🏷️',
-        Regalo: '🎁'
+        Regalo: '🎁',
+        [GOAL_LINK_CAT]: '🎯'
       };
 
       const PAGO_ICONS = {
@@ -1440,6 +1454,7 @@
       const fm = (n) => (hideAmounts ? '$••••' : fmt(n));
 
       let currentView = 'balance';
+      let viewAnimation = null;
       let chartTab = 'flow';
       let fState = { scope: 'all', q: '', period: '', month: '', date: '', exactDateMode: false, cat: 'all', acct: 'all', pago: 'all', amtRange: 'all', sort: 'newest', open: false };
       let movStep = 15;
@@ -2067,9 +2082,12 @@
       window.addEventListener('resize', updateDashboardListHeights, { passive: true });
       $('scroll-top-btn').onclick = () => window.scrollTo({ top: 0, behavior: 'smooth' });
 
-      function switchView(view) {
+      function switchView(view, swipeOffset = 0) {
+        const previousIndex = VIEW_ORDER.indexOf(currentView);
+        const nextIndex = VIEW_ORDER.indexOf(view);
         currentView = view;
         document.querySelectorAll('.view-section').forEach((s) => s.classList.toggle('hidden', s.id !== `view-${view}`));
+        const incomingSection = $(`view-${view}`);
         document.querySelectorAll('.nav-btn').forEach((b) => {
           const on = b.getAttribute('data-view') === view;
           b.className = `nav-btn w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors cursor-pointer ${on ? 'bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold shadow-xs' : 'text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--content)]'}`;
@@ -2082,6 +2100,14 @@
           $('view-title').textContent = VIEW_META[view].title;
           $('view-subtitle').textContent = VIEW_META[view].sub;
         }
+        if (incomingSection && previousIndex !== nextIndex && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          if (viewAnimation) viewAnimation.cancel();
+          const direction = nextIndex > previousIndex ? 1 : -1;
+          viewAnimation = incomingSection.animate([
+            { opacity: 0.72, transform: `translate3d(${direction * 20 - swipeOffset}px, 0, 0)` },
+            { opacity: 1, transform: 'translate3d(0, 0, 0)' }
+          ], { duration: 200, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' });
+        }
         window.scrollTo({ top: 0, behavior: 'smooth' });
         updateScrollTopBtn();
         renderAll();
@@ -2091,7 +2117,7 @@
 
       (function setupMobileSwipe() {
         const area = $('main-swipe-area');
-        let sx = 0, sy = 0, dx = 0, tracking = false, locked = false;
+        let sx = 0, sy = 0, dx = 0, dragOffset = 0, tracking = false, locked = false, hasStart = false;
         const anyModalOpen = () => MODAL_IDS.some((id) => !$(id).classList.contains('hidden'));
 
         area.addEventListener('touchstart', (e) => {
@@ -2099,11 +2125,11 @@
           if (e.target.closest('.no-scrollbar, input, select, textarea, button, [role="button"], .sdd-wrap, #f-drawer, svg')) return;
           sx = e.touches[0].clientX;
           sy = e.touches[0].clientY;
-          dx = 0; tracking = false; locked = false;
+          dx = 0; dragOffset = 0; tracking = false; locked = false; hasStart = true;
         }, { passive: true });
 
         area.addEventListener('touchmove', (e) => {
-          if (locked || e.touches.length !== 1 || !sx) return;
+          if (locked || e.touches.length !== 1 || !hasStart) return;
           const diffX = e.touches[0].clientX - sx;
           const diffY = e.touches[0].clientY - sy;
           if (!tracking) {
@@ -2116,23 +2142,28 @@
           dx = diffX;
           const idx = VIEW_ORDER.indexOf(currentView);
           const atEdge = (idx === 0 && dx > 0) || (idx === VIEW_ORDER.length - 1 && dx < 0);
-          const damped = atEdge ? dx * 0.22 : Math.max(-90, Math.min(90, dx * 0.45));
-          area.style.transform = `translate3d(${damped}px, 0, 0)`;
+          dragOffset = atEdge ? dx * 0.22 : Math.max(-90, Math.min(90, dx * 0.45));
+          area.style.transform = `translate3d(${dragOffset}px, 0, 0)`;
         }, { passive: true });
 
-        const finishSwipe = () => {
-          if (!sx) return;
-          area.style.transition = 'transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1)';
+        const finishSwipe = (commit = true) => {
+          if (!hasStart) return;
+          const shouldChangeView = commit && tracking && Math.abs(dx) > 64;
+          const idx = VIEW_ORDER.indexOf(currentView);
+          const nextView = dx < 0 && idx < VIEW_ORDER.length - 1
+            ? VIEW_ORDER[idx + 1]
+            : dx > 0 && idx > 0
+              ? VIEW_ORDER[idx - 1]
+              : null;
+          area.style.transition = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+            ? 'none'
+            : 'transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1)';
           area.style.transform = 'translate3d(0, 0, 0)';
-          if (tracking && Math.abs(dx) > 64) {
-            const idx = VIEW_ORDER.indexOf(currentView);
-            if (dx < 0 && idx < VIEW_ORDER.length - 1) switchView(VIEW_ORDER[idx + 1]);
-            else if (dx > 0 && idx > 0) switchView(VIEW_ORDER[idx - 1]);
-          }
-          sx = 0; sy = 0; dx = 0; tracking = false; locked = false;
+          if (shouldChangeView && nextView) switchView(nextView, dragOffset);
+          sx = 0; sy = 0; dx = 0; dragOffset = 0; tracking = false; locked = false; hasStart = false;
         };
         area.addEventListener('touchend', finishSwipe, { passive: true });
-        area.addEventListener('touchcancel', finishSwipe, { passive: true });
+        area.addEventListener('touchcancel', () => finishSwipe(false), { passive: true });
       })();
 
       // =========================================================================
@@ -3035,13 +3066,14 @@
       // =========================================================================
       // 12. MODAL DE TRANSACCIONES (DESPLEGABLES LIMPIOS)
       // =========================================================================
-      let txCtx = { type: 'gasto', cat: '', pago: 'Débito', acct: '', isRecurrent: false, openDd: null };
+      let txCtx = { type: 'gasto', cat: '', goal: '', pago: 'Débito', acct: '', isRecurrent: false, openDd: null };
       let txSubSearchCtrl = null;
 
       function catsFor(t) {
         if (t === 'gdep' || t === 'gret') return state.gdef.map((g) => g.cat);
         if (t === 'ngoal') return GOAL_TYPES.map((x) => x.label);
         if (t === 'deposito' || t === 'retiro') return getAccts();
+        if (t === 'gasto' || t === 'ingreso') return [...CATS[t], GOAL_LINK_CAT];
         return CATS[t];
       }
 
@@ -3049,6 +3081,7 @@
         txCtx.openDd = txCtx.openDd === which ? null : which;
         const groups = [
           { key: 'cat', menu: $('tx-cat-menu'), chev: $('tx-cat-chev') },
+          { key: 'goal', menu: $('tx-goal-menu'), chev: $('tx-goal-chev'), trigger: $('tx-goal-trigger') },
           { key: 'pago', menu: $('tx-pago-menu'), chev: $('tx-pago-chev') },
           { key: 'acct', menu: $('tx-acct-menu'), chev: $('tx-acct-chev') }
         ];
@@ -3056,10 +3089,12 @@
           const on = txCtx.openDd === g.key;
           if (g.menu) g.menu.classList.toggle('hidden', !on);
           if (g.chev) g.chev.style.transform = on ? 'rotate(180deg)' : '';
+          if (g.trigger) g.trigger.setAttribute('aria-expanded', String(on));
         });
       }
 
       $('tx-cat-trigger').onclick = () => setTxOpenDropdown('cat');
+      $('tx-goal-trigger').onclick = () => setTxOpenDropdown('goal');
       $('tx-pago-trigger').onclick = () => setTxOpenDropdown('pago');
       $('tx-acct-trigger').onclick = () => setTxOpenDropdown('acct');
 
@@ -3125,6 +3160,25 @@
 
         const cList = catsFor(t);
         if (!cList.includes(txCtx.cat)) txCtx.cat = cList[0] || '';
+        const isGoalLink = two && txCtx.cat === GOAL_LINK_CAT;
+        $('tx-goal-wrap').classList.toggle('hidden', !isGoalLink);
+        $('tx-goal-lbl').textContent = t === 'ingreso' ? 'Meta a abonar' : 'Meta a retirar';
+        $('tx-goal-help').textContent = state.gdef.length
+          ? `También se registrará como ${t === 'ingreso' ? 'ingreso' : 'gasto'}.`
+          : 'Crea primero una meta personal en Cuentas.';
+        if (!isGoalLink || !state.gdef.some((g) => g.cat === txCtx.goal)) txCtx.goal = '';
+        const goalOptions = state.gdef.map((g) => ({
+          value: g.cat,
+          label: g.cat,
+          ico: goalIcon(g),
+          sub: fm(goalBal(g.cat))
+        }));
+        const selectedGoal = goalOptions.find((g) => g.value === txCtx.goal);
+        $('tx-goal-val').textContent = selectedGoal ? `${selectedGoal.ico} ${selectedGoal.label}` : 'Seleccionar meta';
+        renderDropdownOptions($('tx-goal-menu'), goalOptions, txCtx.goal, (goal) => {
+          txCtx.goal = goal;
+          renderTxDropdowns();
+        });
 
         const catOptions = cList.map((val) => {
           if (t === 'deposito' || t === 'retiro') {
@@ -3193,6 +3247,7 @@
         // Mantener estado de apertura de cada menú desplegable
         const groups = [
           { key: 'cat', menu: $('tx-cat-menu'), chev: $('tx-cat-chev') },
+          { key: 'goal', menu: $('tx-goal-menu'), chev: $('tx-goal-chev'), trigger: $('tx-goal-trigger') },
           { key: 'pago', menu: $('tx-pago-menu'), chev: $('tx-pago-chev') },
           { key: 'acct', menu: $('tx-acct-menu'), chev: $('tx-acct-chev') }
         ];
@@ -3200,6 +3255,7 @@
           const on = txCtx.openDd === g.key;
           g.menu.classList.toggle('hidden', !on);
           g.chev.style.transform = on ? 'rotate(180deg)' : '';
+          if (g.trigger) g.trigger.setAttribute('aria-expanded', String(on));
         });
 
         syncRecurrentUI();
@@ -3246,6 +3302,7 @@
         txCtx = {
           type: t,
           cat: isSubShortcut ? 'Suscripciones' : (pre || catsFor(t)[0] || ''),
+          goal: '',
           pago: isSubShortcut && hasCards ? 'Crédito' : 'Débito',
           acct: isSubShortcut && hasCards ? Object.keys(state.cards)[0] : (state.banks[0] || 'Efectivo'),
           isRecurrent: isSubShortcut,
@@ -3329,6 +3386,11 @@
 
         if (!(v > 0)) return toast('Ingresa un monto mayor a cero');
 
+        const isGoalLink = (t === 'gasto' || t === 'ingreso') && txCtx.cat === GOAL_LINK_CAT;
+        if (isGoalLink && !state.gdef.length) return toast('Primero crea una meta personal en Cuentas');
+        if (isGoalLink && !state.gdef.some((g) => g.cat === txCtx.goal)) return toast('Selecciona una meta personal disponible');
+        if (isGoalLink && t === 'gasto' && v > goalBal(txCtx.goal) + 0.005) return toast('Saldo insuficiente en esa meta');
+
         if (isSubCat && txCtx.isRecurrent) {
           const dy = parseInt($('tx-day').value, 10);
           if (!note) return toast('Selecciona o escribe la suscripción');
@@ -3347,14 +3409,22 @@
         if (t === 'gret' && v > goalBal(txCtx.cat) + 0.005) return toast('Saldo insuficiente en esa meta');
 
         const mType = t === 'gdep' ? 'deposito' : t === 'gret' ? 'retiro' : t;
-        const rec = { id: uid(), type: mType, cat: txCtx.cat, note, date: dt, amt: r2(v) };
+        const goalNote = isGoalLink
+          ? `${note ? `${note} · ` : ''}${t === 'ingreso' ? 'Abono a' : 'Retiro de'} meta: ${txCtx.goal}`
+          : note;
+        const rec = { id: uid(), type: mType, cat: txCtx.cat, note: goalNote, date: dt, amt: r2(v) };
+        const linkedGoalRec = isGoalLink
+          ? { id: uid(), type: t === 'ingreso' ? 'deposito' : 'retiro', cat: txCtx.goal, note, date: dt, amt: r2(v) }
+          : null;
         if (t === 'gasto' || t === 'ingreso') rec.acct = txCtx.pago === 'Efectivo' ? 'Efectivo' : txCtx.acct;
         if (t === 'gasto') rec.pago = txCtx.pago;
 
         const targetTable = (t === 'gdep' || t === 'gret') ? 'goal' : (t === 'deposito' || t === 'retiro') ? 'sav' : 'rows';
         state[targetTable].push(rec);
+        if (linkedGoalRec) state.goal.push(linkedGoalRec);
         saveState();
         putOp(targetTable, rec);
+        if (linkedGoalRec) putOp('goal', linkedGoalRec);
         closeModal('tx-modal');
         renderAll();
         toast('Guardado');

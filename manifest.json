@@ -1,13 +1,13 @@
 {
   "name": "Mis Finanzas",
   "short_name": "Mis Finanzas",
-  "description": "Control personal de gastos, ingresos, tarjetas, ahorros y metas",
-  "start_url": "./index.html",
+  "description": "Control personal de gastos, ingresos, tarjetas, suscripciones, ahorros y metas.",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "background_color": "#f4f5f7",
-  "theme_color": "#2563eb",
-  "orientation": "portrait-primary",
+  "theme_color": "#007aff",
+  "orientation": "portrait",
   "icons": [
     {
       "src": "icon-192.png",

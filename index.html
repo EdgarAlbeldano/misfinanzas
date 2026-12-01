@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
   <meta name="theme-color" content="#f4f5f7" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -25,239 +25,8 @@
   </script>
   <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <style>
-    :root {
-      color-scheme: light;
-      --vvh: 100dvh;
-      --background: #f4f5f7;
-      --foreground: #111827;
-      --card: #ffffff;
-      --card-border: #e5e7eb;
-      --content: #f1f3f5;
-      --sidebar: #ffffff;
-      --border: #e5e7eb;
-      --primary: #2563eb;
-      --primary-foreground: #ffffff;
-      --secondary: #e8eefc;
-      --secondary-foreground: #1e293b;
-      --muted-foreground: #6b7280;
-      --placeholder: #9ca3af;
-      --error: #dc2626;
-      --success: #16a34a;
-      --warning: #d97706;
-      --chart-1: #2563eb;
-      --chart-2: #16a34a;
-      --chart-3: #d97706;
-      --chart-4: #9333ea;
-      --chart-5: #dc2626;
-      --chart-6: #0891b2;
-    }
-
-    :root[data-theme="dark"] {
-      color-scheme: dark;
-      --background: #0b0d12;
-      --foreground: #f3f4f6;
-      --card: #141821;
-      --card-border: #232936;
-      --content: #1c222e;
-      --sidebar: #11151d;
-      --border: #252c3a;
-      --primary: #3b82f6;
-      --primary-foreground: #ffffff;
-      --secondary: #1e293b;
-      --secondary-foreground: #e2e8f0;
-      --muted-foreground: #9ca3af;
-      --placeholder: #6b7280;
-      --error: #f87171;
-      --success: #4ade80;
-      --warning: #fbbf24;
-      --chart-1: #60a5fa;
-      --chart-2: #4ade80;
-      --chart-3: #fbbf24;
-      --chart-4: #c084fc;
-      --chart-5: #f87171;
-      --chart-6: #22d3ee;
-    }
-
-    @media (prefers-color-scheme: dark) {
-      :root:not([data-theme="light"]) {
-        color-scheme: dark;
-        --background: #0b0d12;
-        --foreground: #f3f4f6;
-        --card: #141821;
-        --card-border: #232936;
-        --content: #1c222e;
-        --sidebar: #11151d;
-        --border: #252c3a;
-        --primary: #3b82f6;
-        --primary-foreground: #ffffff;
-        --secondary: #1e293b;
-        --secondary-foreground: #e2e8f0;
-        --muted-foreground: #9ca3af;
-        --placeholder: #6b7280;
-        --error: #f87171;
-        --success: #4ade80;
-        --warning: #fbbf24;
-        --chart-1: #60a5fa;
-        --chart-2: #4ade80;
-        --chart-3: #fbbf24;
-        --chart-4: #c084fc;
-        --chart-5: #f87171;
-        --chart-6: #22d3ee;
-      }
-    }
-
-    .hidden { display: none !important; }
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-
-    html, body {
-      overflow-x: hidden;
-      max-width: 100%;
-      touch-action: manipulation;
-      -webkit-text-size-adjust: 100%;
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    }
-
-    button, a, input, select, textarea, [role="button"], .tap-scale, .chart-hit {
-      touch-action: manipulation;
-    }
-
-    input, select, textarea {
-      scroll-margin-top: 24px;
-      scroll-margin-bottom: 140px;
-    }
-
-    /* Componentes reutilizables */
-    .surface-card {
-      background: var(--card);
-      border: 1px solid var(--card-border);
-      border-radius: 1rem;
-    }
-
-    .input-field {
-      width: 100%;
-      border-radius: 0.75rem;
-      background: var(--content);
-      border: 1px solid var(--border);
-      color: var(--foreground);
-      transition: border-color 0.15s ease;
-    }
-    .input-field::placeholder { color: var(--placeholder); }
-    /* Controles táctiles cómodos en móviles */
-    @media (pointer: coarse), (max-width: 640px) {
-      select, .filter-dd-sel { min-height: 48px; }
-      .sdd-wrap input { min-height: 52px; }
-      .sdd-wrap button { touch-action: manipulation; }
-      .sdd-wrap [id$="-list"] button { min-height: 58px; padding-top: 13px; padding-bottom: 13px; }
-      .tx-dd-group > button { min-height: 56px; }
-    }
-    .sdd-wrap [id$="-panel"] { -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
-
-    .input-field:focus { outline: none; border-color: var(--primary); }
-
-    .soft-error {
-      background: color-mix(in srgb, var(--error) 12%, transparent);
-      color: var(--error);
-    }
-    .soft-success {
-      background: color-mix(in srgb, var(--success) 15%, transparent);
-      color: var(--success);
-    }
-    .soft-primary {
-      background: color-mix(in srgb, var(--primary) 14%, transparent);
-      color: var(--primary);
-    }
-
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      z-index: 40;
-      background: rgba(0, 0, 0, 0.5);
-      backdrop-filter: blur(4px);
-      display: flex;
-      align-items: flex-end;
-      justify-content: center;
-      padding: 0;
-      transition: padding-bottom 0.16s ease-out;
-    }
-    @media (min-width: 640px) {
-      .modal-backdrop {
-        align-items: center;
-        padding: 1rem;
-      }
-    }
-
-    .modal-sheet {
-      width: 100%;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 1.5rem 1.5rem 0 0;
-      padding: 1.25rem;
-      padding-bottom: max(1.25rem, env(safe-area-inset-bottom));
-      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
-      overflow-y: auto;
-      overscroll-behavior: contain;
-      max-height: min(90dvh, calc(var(--vvh, 100dvh) - 1rem));
-      animation: sheetUp 0.22s cubic-bezier(0.2, 0.85, 0.25, 1);
-    }
-    @media (min-width: 640px) {
-      .modal-sheet { border-radius: 1rem; }
-    }
-
-    @media (max-width: 1024px), (pointer: coarse) {
-      input, select, textarea { font-size: 16px !important; }
-      #tx-amt { font-size: 30px !important; }
-      #f-limit-sel { font-size: 13px !important; }
-      .filter-dd-sel { font-size: 15px !important; }
-    }
-
-    @media (min-width: 1024px) {
-      ::-webkit-scrollbar { width: 7px; height: 7px; }
-      ::-webkit-scrollbar-track { background: transparent; }
-      ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 9999px; }
-      ::-webkit-scrollbar-thumb:hover { background: var(--muted-foreground); }
-    }
-
-    .tabular-nums { font-variant-numeric: tabular-nums; }
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { scrollbar-width: none; -webkit-overflow-scrolling: touch; }
-
-    @keyframes sheetUp {
-      from { opacity: 0; transform: translateY(20px) scale(0.99); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
-    }
-
-    @keyframes fadeView {
-      from { opacity: 0; transform: translateY(5px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    .animate-view { animation: fadeView 0.18s ease-out; }
-
-    .chart-hit { transition: opacity 0.18s ease, transform 0.18s ease; cursor: pointer; }
-    .chart-hit:hover, .chart-hit:active { opacity: 0.78; }
-    .tap-scale { transition: transform 0.14s ease, opacity 0.14s ease, background-color 0.15s ease, border-color 0.15s ease; }
-    .tap-scale:active { transform: scale(0.97); opacity: 0.88; }
-
-    .auth-ambient {
-      background:
-        radial-gradient(680px circle at 12% 14%, color-mix(in srgb, var(--primary) 14%, transparent), transparent 62%),
-        radial-gradient(540px circle at 88% 86%, color-mix(in srgb, var(--chart-2) 10%, transparent), transparent 60%),
-        var(--background);
-    }
-    .auth-showcase {
-      background:
-        linear-gradient(155deg, color-mix(in srgb, var(--primary) 13%, var(--card)) 0%, var(--card) 58%, color-mix(in srgb, var(--chart-2) 8%, var(--card)) 100%);
-      border: 1px solid var(--card-border);
-    }
-    @keyframes spinSlow {
-      to { transform: rotate(360deg); }
-    }
-    .animate-spin-fast { animation: spinSlow 0.75s linear infinite; }
-  
-    /* Textos completos: nada se corta con "..." (se ajustan a varias líneas) */
-    .truncate { overflow: visible !important; text-overflow: clip !important; white-space: normal !important; overflow-wrap: break-word; }
-  </style>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link rel="stylesheet" href="styles.css" />
 </head>
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased p-0 m-0 min-h-screen transition-colors duration-200">
 
@@ -364,7 +133,7 @@
           </div>
 
           <!-- Selector segmentado: Iniciar sesión / Crear cuenta -->
-          <div class="grid grid-cols-2 p-1 rounded-2xl bg-[var(--content)] border border-[var(--border)]" role="tablist">
+          <div id="auth-tabs" class="grid grid-cols-2 p-1 rounded-2xl bg-[var(--content)] border border-[var(--border)]" role="tablist">
             <button id="auth-tab-login" type="button" role="tab" aria-selected="true" class="tap-scale py-2 rounded-xl text-xs font-semibold bg-[var(--card)] text-[var(--foreground)] shadow-xs cursor-pointer transition-all">Iniciar sesión</button>
             <button id="auth-tab-signup" type="button" role="tab" aria-selected="false" class="tap-scale py-2 rounded-xl text-xs font-semibold text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer transition-all">Crear cuenta</button>
           </div>
@@ -381,7 +150,7 @@
               </div>
             </div>
 
-            <div class="space-y-1.5">
+            <div id="auth-email-wrap" class="space-y-1.5">
               <label for="sb-email" class="block text-xs font-semibold text-[var(--foreground)]">Correo electrónico</label>
               <div class="relative">
                 <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--muted-foreground)] pointer-events-none">
@@ -392,7 +161,7 @@
             </div>
 
             <div class="space-y-1.5">
-              <label for="sb-pass" class="block text-xs font-semibold text-[var(--foreground)]">Contraseña</label>
+              <label id="auth-pass-label" for="sb-pass" class="block text-xs font-semibold text-[var(--foreground)]">Contraseña</label>
               <div class="relative">
                 <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--muted-foreground)] pointer-events-none">
                   <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
@@ -423,6 +192,10 @@
             <svg id="auth-spinner" class="hidden w-4 h-4 animate-spin-fast" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>
             <span id="auth-submit-lbl">Iniciar sesión</span>
           </button>
+          <div class="text-center">
+            <button id="auth-forgot-btn" type="button" class="text-xs font-medium text-[var(--primary)] hover:underline cursor-pointer">¿Olvidaste tu contraseña?</button>
+            <button id="auth-recovery-back" type="button" class="hidden text-xs font-medium text-[var(--primary)] hover:underline cursor-pointer">Volver a iniciar sesión</button>
+          </div>
 
           <p class="text-[11px] text-center text-[var(--muted-foreground)] leading-relaxed">
             Tus registros financieros están protegidos y vinculados únicamente a tu cuenta.
@@ -554,9 +327,9 @@
 
         <!-- VIEW 1: RESUMEN -->
         <section id="view-balance" class="view-section space-y-5 animate-view">
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+          <div class="grid grid-cols-1 gap-5">
             <!-- Hero Card -->
-            <div class="lg:col-span-5 surface-card p-4 sm:p-6 flex flex-col justify-between space-y-4">
+            <div class="surface-card p-4 sm:p-6 flex flex-col justify-between space-y-4">
               <div class="space-y-4">
                 <div class="flex items-start justify-between gap-3">
                   <div class="min-w-0">
@@ -598,7 +371,7 @@
             </div>
 
             <!-- Unified Analytics Card -->
-            <div class="lg:col-span-7 surface-card p-4 sm:p-6 flex flex-col justify-between">
+            <div class="surface-card p-4 sm:p-6 flex flex-col justify-between">
               <div class="flex items-center justify-between gap-2 mb-3.5">
                 <div class="min-w-0">
                   <h2 id="chart-title" class="text-sm font-semibold truncate">Flujo mensual</h2>
@@ -614,7 +387,7 @@
           </div>
 
           <!-- Middle Row: Tarjetas de Crédito + Suscripciones -->
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <div class="grid grid-cols-1 md:grid-cols-2 items-start gap-5">
             <div class="surface-card p-4 sm:p-5 min-w-0">
               <div class="flex items-center justify-between gap-2.5 mb-2.5">
                 <h2 class="text-sm font-semibold truncate">Tarjetas de crédito</h2>
@@ -623,7 +396,7 @@
                   <span>Tarjeta</span>
                 </button>
               </div>
-              <div id="cards-list" class="divide-y divide-[var(--border)]"></div>
+              <div id="cards-list" class="dashboard-scroll-list divide-y divide-[var(--border)]"></div>
             </div>
 
             <div class="surface-card p-4 sm:p-5 min-w-0">
@@ -637,7 +410,7 @@
                   <span>Suscripción</span>
                 </button>
               </div>
-              <div id="subs-list" class="divide-y divide-[var(--border)]"></div>
+              <div id="subs-list" class="dashboard-scroll-list divide-y divide-[var(--border)]"></div>
             </div>
           </div>
 
@@ -1045,11 +818,20 @@
 
   <script>
     function initMisFinanzas() {
+      const recoveryHash = new URLSearchParams(location.hash.slice(1));
+      const recoveryQuery = new URLSearchParams(location.search.slice(1));
+      let recoveryRequested = recoveryHash.get('type') === 'recovery' ||
+        recoveryQuery.get('type') === 'recovery' ||
+        recoveryQuery.get('mf_recovery') === '1';
       // =========================================================================
       // 1. CONFIGURACIÓN Y CONSTANTES
       // =========================================================================
       const SUPABASE_URL = 'https://ilgngewexuanqozoftkr.supabase.co';
       const SUPABASE_KEY = 'sb_publishable_XA1HVCTJLK0yo1p19OdA8g_BcweuPR8';
+      const APP_RECOVERY_URL = 'https://edgaralbeldano.github.io/misfinanzas/?mf_recovery=1';
+      const recoveryRedirectUrl = ['http:', 'https:'].includes(location.protocol)
+        ? `${new URL('./', location.href).href}?mf_recovery=1`
+        : APP_RECOVERY_URL;
 
       const THEME_KEY = 'mf_theme_v1';
       const STORE_KEY = 'mf_genui_state_v4';
@@ -1615,11 +1397,23 @@
       // =========================================================================
       function normalizeState(raw) {
         const src = raw && typeof raw === 'object' ? raw : {};
+        const usedSubIds = new Set();
+        const subs = (Array.isArray(src.subs) ? src.subs : []).map((sub) => {
+          if (!sub || typeof sub !== 'object') return sub;
+          let id = sub.id;
+          if (id == null || id === '' || usedSubIds.has(id)) {
+            id = uid();
+            while (usedSubIds.has(id)) id = uid();
+            sub = { ...sub, id };
+          }
+          usedSubIds.add(id);
+          return sub;
+        });
         return {
           banks: Array.isArray(src.banks) ? src.banks : [],
           cards: src.cards && typeof src.cards === 'object' ? src.cards : {},
           rates: src.rates && typeof src.rates === 'object' ? src.rates : {},
-          subs: Array.isArray(src.subs) ? src.subs : [],
+          subs,
           skips: Array.isArray(src.skips) ? src.skips : [],
           gdef: Array.isArray(src.gdef) ? src.gdef : [],
           goal: Array.isArray(src.goal) ? src.goal : [],
@@ -1634,7 +1428,9 @@
         stored = normalizeState(readJSON(LEGACY_KEY, null));
         writeJSON(STORE_KEY, stored);
       } else {
+        const previousSubs = Array.isArray(stored.subs) ? stored.subs : [];
         stored = normalizeState(stored);
+        if (stored.subs.some((sub, i) => sub !== previousSubs[i])) writeJSON(STORE_KEY, stored);
       }
       const state = stored;
       const saveState = () => writeJSON(STORE_KEY, state);
@@ -1912,9 +1708,20 @@
         return false;
       }
 
+      function clearRecoveryRedirectMarker() {
+        const url = new URL(location.href);
+        if (!url.searchParams.has('mf_recovery')) return;
+        url.searchParams.delete('mf_recovery');
+        history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`);
+      }
+
       async function bootSupabaseSession() {
         if (!sbClient) {
           updateSyncUI();
+          if (recoveryRequested) {
+            setAuthMode('recovery');
+            setAuthFeedback('No se pudo conectar con Supabase para validar el enlace.', 'err');
+          }
           showAuthScreen(false);
           return;
         }
@@ -1928,11 +1735,50 @@
           showAuthScreen(false);
         }
 
+        if (recoveryRequested) {
+          localGuestMode = false;
+          setAuthMode('recovery');
+          setAuthLoading(true, 'Validando enlace…');
+          showAuthScreen(false);
+        }
+
+        sbClient.auth.onAuthStateChange((event, session) => {
+          sbUser = session ? session.user : null;
+          updateSyncUI();
+          if (event === 'PASSWORD_RECOVERY') {
+            recoveryRequested = true;
+            localGuestMode = false;
+            setAuthMode('recovery');
+            clearRecoveryRedirectMarker();
+            showAuthScreen(false);
+            setTimeout(() => $('sb-pass')?.focus(), 60);
+            return;
+          }
+          if (authMode === 'recovery' || recoveryRequested) {
+            showAuthScreen(false);
+            return;
+          }
+          if (sbUser) {
+            localGuestMode = false;
+            showAppShell();
+          } else if (!localGuestMode) {
+            closeAllModals();
+            showAuthScreen(false);
+          }
+        });
+
         try {
           const { data } = await sbClient.auth.getSession();
           sbUser = data?.session?.user || null;
           updateSyncUI();
-          if (sbUser) {
+          if (recoveryRequested || authMode === 'recovery') {
+            recoveryRequested = false;
+            localGuestMode = false;
+            clearRecoveryRedirectMarker();
+            setAuthLoading(false);
+            showAuthScreen(false);
+            setTimeout(() => $('sb-pass')?.focus(), 60);
+          } else if (sbUser) {
             localGuestMode = false;
             showAppShell();
             await flushQueue();
@@ -1940,22 +1786,14 @@
           } else if (!localGuestMode) {
             showAuthScreen(false);
           }
-
-          sbClient.auth.onAuthStateChange((_event, session) => {
-            sbUser = session ? session.user : null;
-            updateSyncUI();
-            if (sbUser) {
-              localGuestMode = false;
-              showAppShell();
-            } else if (!localGuestMode) {
-              closeAllModals();
-              showAuthScreen(false);
-            }
-          });
         } catch (e) {
           syncState = 'err';
           updateSyncUI();
-          if (!localGuestMode) showAuthScreen(false);
+          if (authMode === 'recovery') {
+            setAuthLoading(false);
+            setAuthFeedback('No se pudo validar el enlace de recuperación. Solicita uno nuevo.', 'err');
+            showAuthScreen(false);
+          } else if (!localGuestMode) showAuthScreen(false);
         }
       }
 
@@ -2022,13 +1860,26 @@
         return { by, ia, tot };
       }
 
-      function cycle(day) {
-        const [y, m, d] = today().split('-').map(Number);
-        let ey = y, em = m;
-        if (d > day) { em++; if (em > 12) { em = 1; ey++; } }
-        let sy = ey, sm = em - 1;
-        if (sm < 1) { sm = 12; sy--; }
-        return { start: `${sy}-${pad(sm)}-${pad(day)}`, end: `${ey}-${pad(em)}-${pad(day)}` };
+      function getCardUsage(name, info, date = today()) {
+        const month = date.slice(0, 7);
+        const cutoffThisMonth = chargeOn(month, info.day);
+        const cycleStart = cutoffThisMonth < date
+          ? cutoffThisMonth
+          : chargeOn(addMonth(month, -1), info.day);
+        const cycleSpent = state.rows.reduce((sum, row) => (
+          row.type === 'gasto' &&
+          row.pago === 'Crédito' &&
+          row.acct === name &&
+          row.date > cycleStart &&
+          row.date <= date
+            ? sum + Number(row.amt || 0)
+            : sum
+        ), 0);
+        const recordedBalance = Number(info.used || 0);
+        return {
+          cycleSpent: r2(cycleSpent),
+          totalUsed: r2(recordedBalance + cycleSpent)
+        };
       }
 
       function runAutoSubscriptions() {
@@ -2150,7 +2001,7 @@
       function deleteSub(subId, onDone) {
         const sub = state.subs.find((s) => s.id === subId);
         if (!sub || !confirm(`¿Seguro que quieres eliminar la suscripción "${sub.name}"?`)) return;
-        state.subs = state.subs.filter((s) => s.id !== subId);
+        state.subs.splice(state.subs.indexOf(sub), 1);
         saveState();
         delOp('sub', subId);
         if (onDone) onDone();
@@ -2213,6 +2064,7 @@
         btn.classList.toggle('pointer-events-none', !show);
       }
       window.addEventListener('scroll', updateScrollTopBtn, { passive: true });
+      window.addEventListener('resize', updateDashboardListHeights, { passive: true });
       $('scroll-top-btn').onclick = () => window.scrollTo({ top: 0, behavior: 'smooth' });
 
       function switchView(view) {
@@ -2456,6 +2308,23 @@
       $('tab-flow').onclick = () => { chartTab = 'flow'; renderAnalytics(); };
       $('tab-cat').onclick = () => { chartTab = 'cat'; renderAnalytics(); };
 
+      function limitListHeight(list, visibleCount) {
+        if (!list.getClientRects().length) return;
+        if (list.children.length <= visibleCount) {
+          list.style.maxHeight = '';
+          return;
+        }
+        const lastVisibleItem = list.children[visibleCount - 1];
+        const listTop = list.getBoundingClientRect().top;
+        const visibleBottom = lastVisibleItem.getBoundingClientRect().bottom;
+        list.style.maxHeight = `${Math.ceil(visibleBottom - listTop)}px`;
+      }
+
+      function updateDashboardListHeights() {
+        limitListHeight($('cards-list'), 3);
+        limitListHeight($('subs-list'), 3);
+      }
+
       function renderBalance() {
         const td = today(), curM = td.slice(0, 7);
         let tot = 0, mi = 0, me = 0;
@@ -2481,6 +2350,7 @@
         renderAnalytics();
 
         const cl = $('cards-list');
+        cl.scrollTop = 0;
         cl.innerHTML = '';
         if (!cKeys.length) {
           cl.innerHTML = `<button type="button" onclick="document.getElementById('btn-add-card').click()" class="tap-scale w-full my-1 py-5 px-4 rounded-2xl border border-dashed border-[var(--border)] hover:border-[var(--primary)] bg-[var(--content)]/45 text-center space-y-1 cursor-pointer">
@@ -2489,12 +2359,13 @@
           </button>`;
         } else {
           cKeys.forEach((k) => {
-            const info = state.cards[k], c = cycle(info.day), lim = Number(info.limit || 0), baseUsed = Number(info.used || 0);
-            const cycleSpent = state.rows.reduce((s, r) => (r.type === 'gasto' && r.pago === 'Crédito' && r.acct === k && r.date > c.start && r.date <= c.end ? s + r.amt : s), 0);
-            const totalUsed = r2(baseUsed + cycleSpent);
+            const info = state.cards[k], lim = Number(info.limit || 0);
+            const { cycleSpent, totalUsed } = getCardUsage(k, info, td);
             const avail = lim > 0 ? Math.max(0, r2(lim - totalUsed)) : 0;
-            const pct = lim > 0 ? Math.min(100, Math.max(0, (totalUsed / lim) * 100)) : 0;
+            const pct = lim > 0 ? Math.min(100, Math.max(0, (cycleSpent / lim) * 100)) : 0;
             const barCol = pct >= 95 ? 'var(--error)' : pct >= 75 ? 'var(--warning)' : 'var(--primary)';
+            let cutoffDate = chargeOn(td.slice(0, 7), info.day);
+            if (cutoffDate < td) cutoffDate = chargeOn(addMonth(td.slice(0, 7), 1), info.day);
             const row = document.createElement('div');
             row.className = 'py-3.5 space-y-2';
             row.innerHTML = `
@@ -2503,13 +2374,12 @@
                   <div class="flex items-center gap-2 flex-wrap">
                     <span class="text-sm font-semibold truncate">${esc(k)}</span>
                   </div>
-                  <div class="text-xs text-[var(--muted-foreground)] mt-0.5">Corte ${fmtDate(c.end)} (${inWords(dayDiff(c.end, td))})${lim > 0 ? ` · <strong class="text-[var(--foreground)] font-semibold">Disp: ${fm(avail)}</strong>` : ''}</div>
-                  ${baseUsed > 0 ? `<div class="text-[11px] text-[var(--muted-foreground)] mt-0.5 tabular-nums">Saldo previo: ${fm(baseUsed)}${cycleSpent > 0 ? ` + Ciclo: ${fm(cycleSpent)}` : ''}</div>` : ''}
+                  <div class="text-xs text-[var(--muted-foreground)] mt-0.5">Corte ${fmtDate(cutoffDate)} (${inWords(dayDiff(cutoffDate, td))})${lim > 0 ? ` · <strong class="text-[var(--foreground)] font-semibold">Disp: ${fm(avail)}</strong>` : ''}</div>
                 </div>
                 <div class="flex items-center gap-2 flex-none">
                   <div class="text-right">
-                    <div class="text-sm font-bold tabular-nums">${fm(totalUsed)}</div>
-                    ${lim > 0 ? `<div class="text-[11px] text-[var(--muted-foreground)] tabular-nums">de ${fm(lim)}</div>` : ''}
+                    <div class="text-sm font-bold tabular-nums">${fm(cycleSpent)}</div>
+                    <div class="text-[11px] text-[var(--muted-foreground)]">Gastos del ciclo</div>
                   </div>
                   <button type="button" class="ed-card tap-scale min-h-[38px] sm:min-h-[32px] px-3 rounded-xl bg-[var(--content)] hover:bg-[var(--secondary)] border border-[var(--border)] text-xs font-semibold text-[var(--primary)] cursor-pointer flex-none">Editar</button>
                   <button type="button" aria-label="Eliminar tarjeta" class="del-card tap-scale w-10 h-10 sm:w-8 sm:h-8 rounded-xl text-[var(--muted-foreground)] hover:text-[var(--error)] hover:bg-[var(--content)] grid place-items-center text-lg cursor-pointer flex-none">×</button>
@@ -2524,6 +2394,7 @@
         }
 
         const sl = $('subs-list');
+        sl.scrollTop = 0;
         sl.innerHTML = '';
         const subTot = state.subs.reduce((s, q) => s + q.amt, 0);
         $('subs-meta').textContent = state.subs.length ? `${fm(subTot)}/mes` : '';
@@ -2561,6 +2432,7 @@
             sl.appendChild(row);
           });
         }
+        updateDashboardListHeights();
 
         const ru = $('recent-unified');
         ru.innerHTML = '';
@@ -3303,9 +3175,8 @@
             if (isCred) {
               const info = state.cards[a] || { day: 15, limit: 0, used: 0 };
               const lim = Number(info.limit || 0);
-              const cyc = cycle(info.day);
-              const cycSpent = state.rows.reduce((s, r) => (r.type === 'gasto' && r.pago === 'Crédito' && r.acct === a && r.date > cyc.start && r.date <= cyc.end ? s + r.amt : s), 0);
-              const disp = lim > 0 ? Math.max(0, r2(lim - Number(info.used || 0) - cycSpent)) : null;
+              const { totalUsed } = getCardUsage(a, info);
+              const disp = lim > 0 ? Math.max(0, r2(lim - totalUsed)) : null;
               return { value: a, label: a, ico: '💳', sub: disp !== null ? `Disp: ${fm(disp)}` : '' };
             }
             return { value: a, label: a, ico: a === 'Efectivo' ? '💵' : '🏦', sub: fm(balMap[a] || 0) };
@@ -3562,6 +3433,10 @@
         const isEdit = !!editName;
         const info = isEdit ? state.cards[editName] : { day: 15, limit: 0, used: 0 };
         const initUsed = Number(info.used || 0);
+        const initLimit = Number(info.limit || 0);
+        const initCycleSpent = isEdit ? getCardUsage(editName, info).cycleSpent : 0;
+        const initAvailable = Math.max(0, r2(initLimit - initUsed - initCycleSpent));
+        const initHasAvailable = isEdit && initLimit > 0;
         $('acct-m-title').textContent = isEdit ? `Tarjeta · ${editName}` : 'Nueva tarjeta de crédito';
         $('acct-m-fields').innerHTML = `
           ${!isEdit ? `<div><label class="block text-xs font-medium text-[var(--muted-foreground)] mb-1.5">Banco o tarjeta</label><div id="cm-card-host"></div></div>` : ''}
@@ -3572,16 +3447,16 @@
 
           <div class="p-3.5 rounded-2xl bg-[var(--content)] border border-[var(--border)] space-y-3">
             <label class="flex items-center justify-between gap-3 min-h-[36px] cursor-pointer select-none">
-              <span class="text-sm sm:text-xs font-semibold">¿Ya tiene saldo utilizado?</span>
+              <span class="text-sm sm:text-xs font-semibold">¿Quieres indicar el saldo disponible?</span>
               <span class="relative inline-flex items-center flex-none">
-                <input id="cm-has-used" type="checkbox" ${initUsed > 0 ? 'checked' : ''} class="sr-only peer" />
+                <input id="cm-has-available" type="checkbox" ${initHasAvailable ? 'checked' : ''} class="sr-only peer" />
                 <span class="w-11 h-6 rounded-full bg-[var(--border)] peer-checked:bg-[var(--primary)] transition-colors"></span>
                 <span class="absolute left-0.5 top-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform peer-checked:translate-x-5"></span>
               </span>
             </label>
-            <div id="cm-used-wrap" class="${initUsed > 0 ? '' : 'hidden'} space-y-2 pt-2.5 border-t border-[var(--border)]/60">
-              <label for="cm-used" class="block text-xs font-medium text-[var(--muted-foreground)]">Saldo utilizado actual $</label>
-              <input id="cm-used" type="number" step="0.01" inputmode="decimal" min="0" value="${initUsed > 0 ? initUsed : ''}" placeholder="0.00" class="w-full h-12 sm:h-10 px-3.5 rounded-xl bg-[var(--card)] border border-[var(--border)] text-base sm:text-xs font-semibold tabular-nums" />
+            <div id="cm-available-wrap" class="${initHasAvailable ? '' : 'hidden'} space-y-2 pt-2.5 border-t border-[var(--border)]/60">
+              <label for="cm-available" class="block text-xs font-medium text-[var(--muted-foreground)]">Saldo disponible actual $</label>
+              <input id="cm-available" type="number" step="0.01" inputmode="decimal" min="0" value="${initHasAvailable ? initAvailable : ''}" placeholder="0.00" class="w-full h-12 sm:h-10 px-3.5 rounded-xl bg-[var(--card)] border border-[var(--border)] text-base sm:text-xs font-semibold tabular-nums" />
               <div id="cm-avail-preview" class="text-xs text-[var(--muted-foreground)] tabular-nums"></div>
             </div>
           </div>
@@ -3601,27 +3476,42 @@
 
         const updateAvailPreview = () => {
           const limVal = parseFloat($('cm-lim').value) || 0;
-          const usedVal = $('cm-has-used').checked ? (parseFloat($('cm-used').value) || 0) : 0;
+          const hasAvailable = $('cm-has-available').checked;
+          const availableVal = hasAvailable ? parseFloat($('cm-available').value) : limVal;
           const prevEl = $('cm-avail-preview');
           if (!prevEl) return;
           if (limVal > 0) {
-            const disp = Math.max(0, r2(limVal - usedVal));
-            prevEl.innerHTML = `Límite disponible estimado: <strong class="text-[var(--foreground)]">${fmt(disp)}</strong>`;
-          } else if (usedVal > 0) {
-            prevEl.innerHTML = `Saldo utilizado inicial: <strong class="text-[var(--foreground)]">${fmt(usedVal)}</strong>`;
+            if (hasAvailable && !Number.isFinite(availableVal)) {
+              prevEl.textContent = 'Indica el saldo disponible.';
+              return;
+            }
+            if (hasAvailable && (availableVal < 0 || availableVal > limVal)) {
+              prevEl.textContent = 'El saldo disponible debe estar entre $0 y el límite de crédito.';
+              return;
+            }
+            const name = isEdit ? editName : $('cm-name')?.value.trim();
+            const day = parseInt($('cm-day').value, 10);
+            const cycleSpent = name && day >= 1 && day <= 31
+              ? getCardUsage(name, { day, used: 0 }).cycleSpent
+              : 0;
+            const baseUsed = Math.max(0, r2(limVal - availableVal - cycleSpent));
+            const estimatedAvailable = Math.max(0, r2(limVal - baseUsed - cycleSpent));
+            prevEl.textContent = `Disponible estimado: ${fmt(estimatedAvailable)}`;
           } else {
-            prevEl.textContent = 'Se descontará de tu límite disponible.';
+            prevEl.textContent = 'Indica el límite para calcular el saldo disponible.';
           }
         };
 
-        $('cm-has-used').onchange = () => {
-          const on = $('cm-has-used').checked;
-          $('cm-used-wrap').classList.toggle('hidden', !on);
+        $('cm-has-available').onchange = () => {
+          const on = $('cm-has-available').checked;
+          $('cm-available-wrap').classList.toggle('hidden', !on);
           updateAvailPreview();
-          if (on) setTimeout(() => $('cm-used').focus(), 40);
+          if (on) setTimeout(() => $('cm-available').focus(), 40);
         };
         $('cm-lim').oninput = updateAvailPreview;
-        $('cm-used').oninput = updateAvailPreview;
+        $('cm-day').oninput = updateAvailPreview;
+        $('cm-available').oninput = updateAvailPreview;
+        if (!isEdit) $('cm-name').addEventListener('input', updateAvailPreview);
         updateAvailPreview();
 
         $('acct-m-del').classList.toggle('hidden', !isEdit);
@@ -3629,11 +3519,18 @@
         onAcctSave = () => {
           const nm = isEdit ? editName : $('cm-name').value.trim();
           const dy = parseInt($('cm-day').value, 10), lim = parseFloat($('cm-lim').value) || 0;
-          const rawUsed = $('cm-has-used').checked ? (parseFloat($('cm-used').value) || 0) : 0;
+          const hasAvailable = $('cm-has-available').checked;
+          const availableVal = hasAvailable ? parseFloat($('cm-available').value) : lim;
           if (!nm) return toast('Selecciona o escribe el nombre');
           if (!(dy >= 1 && dy <= 31)) return toast('Día entre 1 y 31');
           const cleanLim = Math.max(0, r2(lim));
-          const cleanUsed = Math.max(0, r2(rawUsed));
+          if (hasAvailable && cleanLim === 0) return toast('Indica primero el límite de crédito');
+          if (hasAvailable && !Number.isFinite(availableVal)) return toast('Indica el saldo disponible');
+          if (hasAvailable && (availableVal < 0 || availableVal > cleanLim)) return toast('El saldo disponible debe estar entre $0 y el límite');
+          const cycleSpent = getCardUsage(nm, { day: dy, used: 0 }).cycleSpent;
+          const cleanUsed = cleanLim > 0
+            ? Math.max(0, r2(cleanLim - availableVal - cycleSpent))
+            : (isEdit ? Number(info.used || 0) : 0);
           state.cards[nm] = { day: dy, limit: cleanLim, used: cleanUsed };
           saveState();
           putAcctOp({ nombre: nm, tipo: 'credito', dia_corte: dy, limite: cleanLim, tasa1: 0, tope: cleanUsed, tasa2: 0 });
@@ -3648,11 +3545,16 @@
       function openSubModal(subId) {
         const sub = state.subs.find((s) => s.id === subId);
         if (!sub) return;
+        const currentPago = sub.pago || (sub.card === 'Efectivo' ? 'Efectivo' : 'Crédito');
+        const currentCard = sub.card || 'Efectivo';
         const allCards = [
           ...Object.keys(state.cards).map((c) => ({ val: c, pago: 'Crédito', label: `${c} (Crédito)` })),
           ...state.banks.map((b) => ({ val: b, pago: 'Débito', label: `${b} (Débito)` })),
           { val: 'Efectivo', pago: 'Efectivo', label: 'Efectivo' }
         ];
+        if (!allCards.some((c) => c.val === currentCard && c.pago === currentPago)) {
+          allCards.unshift({ val: currentCard, pago: currentPago, label: `${currentCard} (${currentPago})` });
+        }
         $('acct-m-title').textContent = `Suscripción · ${sub.name}`;
         $('acct-m-fields').innerHTML = `
           <div><label class="block text-xs font-medium text-[var(--muted-foreground)] mb-1.5">Servicio / Suscripción</label><div id="sm-sub-host"></div></div>
@@ -3663,7 +3565,7 @@
           <div><label class="block text-xs font-medium text-[var(--muted-foreground)] mb-1.5">Método / Cuenta</label>
             <div class="relative">
               <select id="sm-acct" class="input-field h-12 sm:h-10 pl-3.5 pr-9 text-sm sm:text-xs font-semibold appearance-none cursor-pointer">
-                ${allCards.map((c) => `<option value="${esc(c.val)}|${esc(c.pago)}" ${c.val === sub.card ? 'selected' : ''}>${esc(c.label)}</option>`).join('')}
+                ${allCards.map((c) => `<option value="${esc(c.val)}|${esc(c.pago)}" ${c.val === currentCard && c.pago === currentPago ? 'selected' : ''}>${esc(c.label)}</option>`).join('')}
               </select>
               <svg class="w-4 h-4 text-[var(--muted-foreground)] pointer-events-none absolute right-3 top-1/2 -translate-y-1/2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m6 9 6 6 6-6"/></svg>
             </div>
@@ -3686,7 +3588,16 @@
           if (!nm) return toast('Escribe el nombre');
           if (!(amt > 0)) return toast('Monto inválido');
           if (!(dy >= 1 && dy <= 31)) return toast('Día entre 1 y 31');
+          const previousName = sub.name;
           Object.assign(sub, { name: nm, amt: r2(amt), day: dy, card, pago });
+          const td = today(), pendingThrough = addDays(td, 3);
+          state.rows.forEach((row) => {
+            if (row.cat === 'Suscripciones' && row.note === previousName && row.date >= td && row.date <= pendingThrough) {
+              Object.assign(row, { note: nm, acct: card, pago });
+              putOp('rows', row);
+            }
+          });
+          runAutoSubscriptions();
           saveState();
           putOp('sub', sub);
           closeModal('acct-modal');
@@ -3705,7 +3616,7 @@
       // =========================================================================
       // 14. AUTENTICACIÓN DE ENTRADA Y SINCRONIZACIÓN MANUAL
       // =========================================================================
-      let authMode = 'login'; // 'login' | 'signup'
+      let authMode = 'login'; // 'login' | 'signup' | 'recovery'
       let authBusy = false;
 
       function setAuthFeedback(msg, kind) {
@@ -3726,30 +3637,70 @@
         $('auth-submit-btn').disabled = authBusy;
         $('auth-submit-btn').classList.toggle('opacity-75', authBusy);
         $('auth-spinner').classList.toggle('hidden', !authBusy);
-        $('auth-submit-lbl').textContent = label || (authMode === 'login' ? 'Iniciar sesión' : 'Crear cuenta');
+        const defaultLabel = authMode === 'signup' ? 'Crear cuenta' : authMode === 'recovery' ? 'Actualizar contraseña' : 'Iniciar sesión';
+        $('auth-submit-lbl').textContent = label || defaultLabel;
       }
 
       function setAuthMode(mode) {
-        authMode = mode === 'signup' ? 'signup' : 'login';
+        authMode = ['signup', 'recovery'].includes(mode) ? mode : 'login';
         const isSignup = authMode === 'signup';
+        const isRecovery = authMode === 'recovery';
+        const needsConfirmation = isSignup || isRecovery;
+        if (isRecovery) {
+          $('sb-pass').value = '';
+          $('sb-pass-confirm').value = '';
+        }
+        $('auth-tabs').classList.toggle('hidden', isRecovery);
+        $('auth-email-wrap').classList.toggle('hidden', isRecovery);
+        $('auth-forgot-btn').classList.toggle('hidden', authMode !== 'login');
+        $('auth-recovery-back').classList.toggle('hidden', !isRecovery);
         $('auth-tab-login').className = `tap-scale py-2 rounded-xl text-xs font-semibold cursor-pointer transition-all ${!isSignup ? 'bg-[var(--card)] text-[var(--foreground)] shadow-xs' : 'text-[var(--muted-foreground)] hover:text-[var(--foreground)]'}`;
         $('auth-tab-signup').className = `tap-scale py-2 rounded-xl text-xs font-semibold cursor-pointer transition-all ${isSignup ? 'bg-[var(--card)] text-[var(--foreground)] shadow-xs' : 'text-[var(--muted-foreground)] hover:text-[var(--foreground)]'}`;
         $('auth-tab-login').setAttribute('aria-selected', String(!isSignup));
         $('auth-tab-signup').setAttribute('aria-selected', String(isSignup));
 
-        $('auth-heading').textContent = isSignup ? 'Crea tu cuenta' : 'Inicia sesión';
+        $('auth-heading').textContent = isSignup ? 'Crea tu cuenta' : isRecovery ? 'Restablece tu contraseña' : 'Inicia sesión';
         $('auth-subheading').textContent = isSignup
           ? 'Regístrate para respaldar y sincronizar tus datos en la nube.'
-          : 'Accede con tu correo y contraseña para sincronizar tus finanzas.';
-        $('auth-confirm-wrap').classList.toggle('hidden', !isSignup);
+          : isRecovery
+            ? 'Elige una contraseña nueva para tu cuenta.'
+            : 'Accede con tu correo y contraseña para sincronizar tus finanzas.';
+        $('auth-confirm-wrap').classList.toggle('hidden', !needsConfirmation);
         $('auth-name-wrap').classList.toggle('hidden', !isSignup);
-        $('sb-pass').setAttribute('autocomplete', isSignup ? 'new-password' : 'current-password');
-        $('auth-submit-lbl').textContent = isSignup ? 'Crear cuenta' : 'Iniciar sesión';
+        $('auth-pass-label').textContent = needsConfirmation ? 'Nueva contraseña' : 'Contraseña';
+        $('sb-pass').setAttribute('autocomplete', needsConfirmation ? 'new-password' : 'current-password');
+        $('auth-submit-lbl').textContent = isSignup ? 'Crear cuenta' : isRecovery ? 'Actualizar contraseña' : 'Iniciar sesión';
         setAuthFeedback('');
       }
 
       $('auth-tab-login').onclick = () => setAuthMode('login');
       $('auth-tab-signup').onclick = () => setAuthMode('signup');
+      $('auth-forgot-btn').onclick = async () => {
+        if (authBusy) return;
+        setAuthFeedback('');
+        if (!sbClient) return setAuthFeedback('No se pudo conectar con Supabase. Revisa tu conexión a internet o DNS.', 'err');
+        const email = $('sb-email').value.trim();
+        if (!email) {
+          $('sb-email').focus();
+          return setAuthFeedback('Ingresa tu correo electrónico para enviarte el enlace.', 'err');
+        }
+        if (!$('sb-email').validity.valid) {
+          $('sb-email').focus();
+          return setAuthFeedback('Ingresa un correo electrónico válido.', 'err');
+        }
+
+        setAuthLoading(true, 'Enviando enlace…');
+        try {
+          const { error } = await sbClient.auth.resetPasswordForEmail(email, { redirectTo: recoveryRedirectUrl });
+          if (error) return setAuthFeedback(translateAuthError(error), 'err');
+          setAuthFeedback('Si existe una cuenta con ese correo, recibirás instrucciones para restablecer la contraseña.', 'ok');
+        } catch (error) {
+          setAuthFeedback(translateAuthError(error), 'err');
+        } finally {
+          setAuthLoading(false);
+        }
+      };
+      $('auth-recovery-back').onclick = () => setAuthMode('login');
 
       $('auth-toggle-pass').onclick = () => {
         const inp = $('sb-pass');
@@ -3768,6 +3719,11 @@
         if (msg.includes('password should be at least')) return 'La contraseña debe tener al menos 6 caracteres.';
         if (msg.includes('unable to validate email')) return 'Ingresa un correo electrónico válido.';
         if (msg.includes('rate limit') || msg.includes('too many requests')) return 'Demasiados intentos. Espera un momento e inténtalo de nuevo.';
+        if (msg.includes('redirect') && (msg.includes('not allowed') || msg.includes('not permitted') || msg.includes('allowlist'))) {
+          return `Supabase no permite volver a ${recoveryRedirectUrl}. Añade esa URL en Authentication > URL Configuration > Redirect URLs.`;
+        }
+        if (msg.includes('session missing') || msg.includes('invalid token') || msg.includes('expired')) return 'El enlace de recuperación expiró o ya fue utilizado. Solicita uno nuevo.';
+        if (msg.includes('failed to fetch') || msg.includes('network')) return 'No se pudo conectar. Revisa tu conexión a internet e inténtalo de nuevo.';
         return err?.message || 'No se pudo completar la autenticación.';
       }
 
@@ -3780,6 +3736,35 @@
         const email = $('sb-email').value.trim();
         const password = $('sb-pass').value;
         const name = cleanName($('sb-name').value);
+        if (authMode === 'recovery') {
+          const confirmPass = $('sb-pass-confirm').value;
+          if (password.length < 6) {
+            $('sb-pass').focus();
+            return setAuthFeedback('La contraseña debe tener al menos 6 caracteres.', 'err');
+          }
+          if (password !== confirmPass) {
+            $('sb-pass-confirm').focus();
+            return setAuthFeedback('Las contraseñas no coinciden.', 'err');
+          }
+          setAuthLoading(true, 'Actualizando contraseña…');
+          try {
+            const { data, error } = await sbClient.auth.updateUser({ password });
+            if (error) return setAuthFeedback(translateAuthError(error), 'err');
+            sbUser = data?.user || sbUser;
+            localGuestMode = false;
+            $('sb-pass').value = '';
+            $('sb-pass-confirm').value = '';
+            setAuthMode('login');
+            updateSyncUI();
+            showAppShell();
+            toast('Contraseña actualizada ✓');
+          } catch (error) {
+            setAuthFeedback(translateAuthError(error), 'err');
+          } finally {
+            setAuthLoading(false);
+          }
+          return;
+        }
         if (authMode === 'signup' && !name) {
           $('sb-name').focus();
           return setAuthFeedback('Escribe tu nombre.', 'err');

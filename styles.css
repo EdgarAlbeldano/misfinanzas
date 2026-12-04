@@ -1132,6 +1132,9 @@ button:disabled,
   .subs-calendar-day { min-height: 3.5rem; padding: 0.25rem; }
   .subs-calendar-count, .subs-calendar-amount { font-size: 0.52rem; }
 }
+@media (max-width: 520px) {
+  .mobile-balance-header { flex-direction: column; }
+}
 @media (max-width: 380px) {
   .mob-tab { font-size: 0.55rem; }
   nav[aria-label="Navegación móvil"] { gap: 0; padding-inline: 0.25rem; }
@@ -1246,38 +1249,13 @@ button:disabled,
   }
 
   .mobile-balance-hero {
-    position: relative;
-    isolation: isolate;
-    overflow: hidden;
-    background:
-      radial-gradient(240px circle at 100% 0%, rgba(116, 235, 190, 0.22), transparent 74%),
-      linear-gradient(145deg, #102d43 0%, #0c6258 100%);
-    border: 1px solid rgba(255, 255, 255, 0.13);
-    box-shadow: 0 18px 34px -18px rgba(12, 72, 65, 0.65);
-    --foreground: #f5fff9;
-    --muted-foreground: rgba(226, 247, 239, 0.72);
-    --card: rgba(255, 255, 255, 0.09);
-    --card-border: rgba(255, 255, 255, 0.15);
-    --content: rgba(255, 255, 255, 0.09);
-    --border: rgba(255, 255, 255, 0.15);
-    --primary: #bef264;
-    --primary-foreground: #173328;
-    --secondary: rgba(255, 255, 255, 0.12);
-    --secondary-foreground: #f5fff9;
-    --success: #86efac;
-    --error: #fda4af;
-    --savings: #5eead4;
-    --ring: rgba(190, 242, 100, 0.35);
+    min-width: 0;
   }
 
   .mobile-balance-hero #strip-savings {
-    font-size: clamp(2.35rem, 11vw, 3.15rem);
+    font-size: clamp(1.9rem, 10vw, 3rem);
     letter-spacing: -0.055em;
-  }
-
-  .mobile-balance-hero .surface-inset {
-    border-color: rgba(255, 255, 255, 0.09);
-    backdrop-filter: blur(8px);
+    color: var(--savings);
   }
 
   .mobile-quick-actions {
@@ -1294,18 +1272,11 @@ button:disabled,
     font-size: 0.68rem;
     line-height: 1.1;
     white-space: nowrap;
-    background: rgba(255, 255, 255, 0.11);
-    color: #f5fff9;
-    border-color: rgba(255, 255, 255, 0.08);
   }
 
   .mobile-quick-actions > button > span:first-child {
     font-size: 1rem;
     font-weight: 700;
-  }
-
-  .mobile-quick-actions > button:active {
-    background: rgba(255, 255, 255, 0.2);
   }
 
   .mobile-bottom-nav {

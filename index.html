@@ -4186,13 +4186,14 @@
         }
 
         // 3. Cuenta o Tarjeta principal
-        const showA = (two && !(isExp && txCtx.pago === 'Efectivo')) || isTransfer || isCardPay;
+        const isGoalDeposit = t === 'gdep';
+        const showA = (two && !(isExp && txCtx.pago === 'Efectivo')) || isTransfer || isCardPay || isGoalDeposit;
         $('tx-acct-wrap').classList.toggle('hidden', !showA);
         if (showA) {
           const isCred = (isExp && txCtx.pago === 'Crédito') || isCardPay;
-          $('tx-acct-lbl').textContent = isCardPay ? 'Tarjeta a pagar' : isTransfer ? 'Cuenta origen' : t === 'ingreso' ? 'Cuenta destino' : isCred ? 'Tarjeta' : 'Cuenta';
-          const avail = isCardPay ? cardNames : isTransfer ? accts : !isExp ? accts : isCred ? cardNames : state.banks;
-          if (!avail.includes(txCtx.acct)) txCtx.acct = avail[0] || '';
+          $('tx-acct-lbl').textContent = isGoalDeposit ? 'Cuenta de origen' : isCardPay ? 'Tarjeta a pagar' : isTransfer ? 'Cuenta origen' : t === 'ingreso' ? 'Cuenta destino' : isCred ? 'Tarjeta' : 'Cuenta';
+          const avail = isGoalDeposit ? accts : isCardPay ? cardNames : isTransfer ? accts : !isExp ? accts : isCred ? cardNames : state.banks;
+          if (!avail.includes(txCtx.acct)) txCtx.acct = isGoalDeposit ? '' : avail[0] || '';
 
           const acctOpts = avail.map((a) => {
             if (isCred) {
@@ -4207,7 +4208,7 @@
           });
 
           const curAcctOpt = acctOpts.find((o) => o.value === txCtx.acct);
-          $('tx-acct-val').innerHTML = curAcctOpt ? selectedDropdownValueHtml(curAcctOpt, 24, true) : esc(isCardPay ? 'Sin tarjetas registradas' : 'Seleccionar');
+          $('tx-acct-val').innerHTML = curAcctOpt ? selectedDropdownValueHtml(curAcctOpt, 24, true) : esc(isCardPay ? 'Sin tarjetas registradas' : isGoalDeposit ? 'Selecciona cuenta de origen' : 'Seleccionar');
           renderDropdownOptions($('tx-acct-menu'), acctOpts, txCtx.acct, (a) => {
             txCtx.acct = a;
             renderTxDropdowns();
@@ -4330,7 +4331,8 @@
           cat: isSubShortcut ? 'Suscripciones' : (pre || catsFor(t)[0] || ''),
           goal: '',
           pago: isSubShortcut && hasCards ? 'Crédito' : 'Débito',
-          acct: t === 'pago_tc' && cardNames.includes(pre)
+          acct: t === 'gdep' ? ''
+            : t === 'pago_tc' && cardNames.includes(pre)
             ? pre
             : ((isSubShortcut && hasCards) || t === 'pago_tc' ? (cardNames[0] || '') : (state.banks[0] || 'Efectivo')),
           toAcct: t === 'transferencia' ? (accts[1] || '') : (state.banks[0] || 'Efectivo'),
@@ -4356,7 +4358,7 @@
           retiro: 'Retira saldo de una cuenta',
           transferencia: 'Mueve fondos entre tus cuentas',
           pago_tc: 'Abona al saldo de tu tarjeta',
-          gdep: 'Aparta dinero en tu objetivo',
+          gdep: 'Elige la cuenta de origen del abono',
           gret: 'Dispón de saldo de tu meta',
           ngoal: 'Define un nuevo objetivo financiero'
         };
@@ -4473,6 +4475,11 @@
         }
 
         if (!(v > 0)) return setTxError('Ingresa un importe mayor a cero.');
+        if (t === 'gdep') {
+          if (!getAccts().includes(txCtx.acct)) return setTxError('Selecciona la cuenta desde la que abonas.');
+          const available = Number(totals().by[txCtx.acct] || 0);
+          if (r2(v) > available + 0.005) return setTxError('Saldo insuficiente en la cuenta seleccionada.');
+        }
 
         if (t === 'transferencia') {
           if (getAccts().length < 2) return setTxError('Necesitas al menos 2 cuentas para transferir.');
@@ -4553,6 +4560,9 @@
           ? `${note ? `${note} · ` : ''}${t === 'ingreso' ? 'Abono a' : 'Retiro de'} meta: ${txCtx.goal}`
           : note;
         const rec = { id: uid(), type: mType, cat: txCtx.cat, note: goalNote, date: dt, amt: r2(v) };
+        const goalSourceRec = t === 'gdep'
+          ? { id: uid(), type: 'retiro', cat: txCtx.acct, note: `Abono a meta: ${txCtx.cat}${note ? ` · ${note}` : ''}`, date: dt, amt: r2(v) }
+          : null;
         const linkedGoalRec = isGoalLink
           ? { id: uid(), type: t === 'ingreso' ? 'deposito' : 'retiro', cat: txCtx.goal, note, date: dt, amt: r2(v) }
           : null;
@@ -4560,9 +4570,11 @@
         if (t === 'gasto') rec.pago = txCtx.pago;
 
         const targetTable = (t === 'gdep' || t === 'gret') ? 'goal' : (t === 'deposito' || t === 'retiro') ? 'sav' : 'rows';
+        if (goalSourceRec) state.sav.push(goalSourceRec);
         state[targetTable].push(rec);
         if (linkedGoalRec) state.goal.push(linkedGoalRec);
         if (sbClient) {
+          if (goalSourceRec) syncQueue.push({ op: 'put', t: 'sav', r: goalSourceRec });
           syncQueue.push({ op: 'put', t: targetTable, r: rec });
           if (linkedGoalRec) syncQueue.push({ op: 'put', t: 'goal', r: linkedGoalRec });
           saveQueue();
@@ -4576,14 +4588,16 @@
           gdep: 'Abono a meta',
           gret: 'Retiro de meta'
         };
-        const acctName = (t === 'gasto' || t === 'ingreso') ? rec.acct : txCtx.cat;
+        const acctName = t === 'gdep' ? txCtx.acct : (t === 'gasto' || t === 'ingreso') ? rec.acct : txCtx.cat;
         let balanceLabel = fm(totals().tot);
         if (t === 'gasto' && rec.pago === 'Crédito' && state.cards[acctName]) {
           const info = state.cards[acctName];
           const lim = Number(info.limit || 0);
           const { totalUsed } = getCardUsage(acctName, info);
           balanceLabel = lim > 0 ? `Disp: ${fm(Math.max(0, r2(lim - totalUsed)))}` : `Ciclo: ${fm(totalUsed)}`;
-        } else if (t === 'gdep' || t === 'gret') {
+        } else if (t === 'gdep') {
+          balanceLabel = `${txCtx.acct}: ${fm(totals().by[txCtx.acct] || 0)}`;
+        } else if (t === 'gret') {
           balanceLabel = fm(goalBal(txCtx.cat));
         } else if (totals().by[acctName] !== undefined) {
           balanceLabel = fm(totals().by[acctName]);
@@ -4592,7 +4606,7 @@
         return persistAndConfirmTx({
           typeLabel: typeLabels[t] || 'Operación registrada',
           amt: rec.amt,
-          acctLabel: t === 'gasto' ? `${acctName} (${rec.pago})` : acctName,
+          acctLabel: t === 'gdep' ? `${txCtx.acct} → ${txCtx.cat}` : t === 'gasto' ? `${acctName} (${rec.pago})` : acctName,
           conceptLabel: note || txCtx.cat,
           balanceLabel
         });

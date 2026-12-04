@@ -308,7 +308,7 @@
 
     <!-- MAIN COLUMN -->
     <div class="flex-1 min-w-0 flex flex-col">
-      <!-- TOP HEADER (SIN MENÚ DE TRES PUNTOS) -->
+      <!-- TOP HEADER -->
       <header class="sticky top-0 z-20 bg-[var(--background)]/92 backdrop-blur-md border-b border-[var(--border)]/60 lg:border-b-0" style="padding-top: env(safe-area-inset-top, 0px);">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 sm:py-4 flex items-center justify-between gap-2.5">
           <div class="min-w-0 flex-1">
@@ -320,29 +320,56 @@
 
           <div class="flex items-center gap-1.5 sm:gap-2 flex-none">
             <div class="relative lg:hidden">
-              <button id="mobile-more-btn" type="button" aria-expanded="false" aria-controls="mobile-more-menu" class="tap-scale h-9 px-2.5 rounded-xl bg-[var(--card)] border border-[var(--border)] text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer">
+              <button id="mobile-more-btn" type="button" aria-label="Abrir menú de opciones" aria-expanded="false" aria-controls="mobile-more-menu" class="tap-scale h-11 min-w-[44px] px-3 rounded-xl bg-[var(--card)] border border-[var(--border)] text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer">
                 <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg>
                 <span>Más</span>
               </button>
-              <div id="mobile-more-menu" class="hidden mobile-more-menu" role="menu" aria-label="Más secciones">
-                <button type="button" data-secondary-view="historial" role="menuitem">Movimientos</button>
-                <button type="button" data-secondary-view="ahorros" role="menuitem">Ahorros</button>
-                <button type="button" data-secondary-view="configuracion" role="menuitem">Configuración</button>
+              <div id="mobile-more-menu" class="hidden mobile-more-menu" role="region" aria-label="Opciones de la aplicación">
+                <div class="mobile-menu-section" role="group" aria-label="Navegación">
+                  <div class="mobile-menu-heading">Navegación</div>
+                  <button type="button" class="mobile-menu-item" data-secondary-view="historial">
+                    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v5h5"/><path d="M3.05 13a9 9 0 1 0 2.1-5.8L3 8"/><path d="M12 7v5l3 2"/></svg>
+                    <span class="mobile-menu-item-label">Movimientos</span>
+                  </button>
+                  <button type="button" class="mobile-menu-item" data-secondary-view="ahorros">
+                    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h3"/></svg>
+                    <span class="mobile-menu-item-label">Ahorros</span>
+                  </button>
+                  <button type="button" class="mobile-menu-item" data-secondary-view="configuracion">
+                    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.7 1l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.7-1l-1.7.7-1.4-2.4 1.4-1.1a8 8 0 0 1 0-2l-1.4-1.1 1.4-2.4 1.7.7a8 8 0 0 1 1.7-1l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.7 1l1.7-.7 1.4 2.4-1.4 1.1a8 8 0 0 1 0 2Z"/></svg>
+                    <span class="mobile-menu-item-label">Configuración</span>
+                  </button>
+                </div>
+                <div class="mobile-menu-divider" aria-hidden="true"></div>
+                <div class="mobile-menu-section" role="group" aria-label="Acciones rápidas">
+                  <div class="mobile-menu-heading">Acciones rápidas</div>
+                  <button data-open-cut type="button" class="mobile-menu-item">
+                    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h8"/></svg>
+                    <span class="mobile-menu-item-label">Corte de mes</span>
+                  </button>
+                </div>
+                <div class="mobile-menu-divider" aria-hidden="true"></div>
+                <div class="mobile-menu-section" role="group" aria-label="Preferencias">
+                  <div class="mobile-menu-heading">Preferencias</div>
+                  <button id="privacy-btn" data-toggle-privacy data-menu-label type="button" aria-label="Ocultar montos" aria-pressed="false" class="mobile-menu-item"></button>
+                  <button id="mobile-theme-btn" type="button" aria-label="Cambiar tema" title="Cambiar tema" class="mobile-menu-item"></button>
+                  <button id="mobile-account-btn" data-open-sync type="button" aria-label="Cuenta y sincronización" class="mobile-menu-item">
+                    <span class="mobile-menu-avatar">
+                      <span class="user-initial-el">U</span>
+                      <span class="sync-dot-el"></span>
+                    </span>
+                    <span class="mobile-menu-account-copy">
+                      <span class="mobile-menu-item-label">Cuenta y sincronización</span>
+                      <span class="sync-lbl-el">Sin sesión</span>
+                    </span>
+                  </button>
+                </div>
               </div>
             </div>
-            <button id="privacy-btn" type="button" aria-label="Mostrar u ocultar montos" class="tap-scale h-9 sm:h-10 min-w-[36px] sm:min-w-[40px] px-2.5 sm:px-3 rounded-xl bg-[var(--card)] border border-[var(--border)] text-xs font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:border-[var(--primary)]/50 inline-flex items-center justify-center gap-1.5 cursor-pointer"></button>
+            <button id="desktop-privacy-btn" data-toggle-privacy type="button" aria-label="Ocultar montos" title="Ocultar montos" aria-pressed="false" class="desktop-header-privacy tap-scale h-9 sm:h-10 min-w-[36px] sm:min-w-[40px] px-2.5 sm:px-3 rounded-xl bg-[var(--card)] border border-[var(--border)] text-xs font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:border-[var(--primary)]/50 items-center justify-center gap-1.5 cursor-pointer"></button>
 
-            <!-- Botón directo de Tema en móvil/tablet -->
-            <button id="mobile-theme-btn" type="button" aria-label="Cambiar tema" title="Cambiar tema" class="lg:hidden tap-scale w-9 h-9 rounded-xl bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] grid place-items-center cursor-pointer"></button>
-
-            <!-- Acceso directo a Cuenta / Sesión en móvil/tablet -->
-            <button id="mobile-account-btn" data-open-sync type="button" aria-label="Cuenta y sincronización" class="lg:hidden tap-scale h-9 px-2.5 rounded-xl bg-[var(--card)] border border-[var(--border)] text-xs font-semibold text-[var(--foreground)] inline-flex items-center gap-1.5 cursor-pointer">
-              <span class="sync-dot-el w-2 h-2 rounded-full flex-none"></span>
-              <span class="user-initial-el w-5 h-5 rounded-full bg-[var(--primary)]/15 text-[var(--primary)] text-[11px] font-bold grid place-items-center">U</span>
-            </button>
-
-            <!-- Desktop Quick Actions -->
-            <div class="hidden sm:flex items-center gap-2">
+            <!-- Acciones adicionales solo en escritorio -->
+            <div class="desktop-header-cut items-center gap-2">
               <button data-open-cut type="button" class="tap-scale h-10 px-3 rounded-xl bg-[var(--card)] border border-[var(--border)] text-xs font-semibold text-[var(--foreground)] hover:border-[var(--primary)] cursor-pointer">Corte</button>
             </div>
           </div>
@@ -1788,10 +1815,11 @@
           light: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>',
           dark: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>'
         };
-        const labels = { auto: 'Tema: Automático', light: 'Tema: Claro', dark: 'Tema: Oscuro' };
-        btn.innerHTML = icons[themeMode] || icons.auto;
-        btn.setAttribute('aria-label', labels[themeMode] || 'Cambiar tema');
-        btn.setAttribute('title', labels[themeMode] || 'Cambiar tema');
+        const names = { auto: 'Automático', light: 'Claro', dark: 'Oscuro' };
+        const current = names[themeMode] || names.auto;
+        btn.innerHTML = `${icons[themeMode] || icons.auto}<span class="mobile-menu-item-copy"><span>Tema</span><span class="mobile-menu-item-detail">${current}</span></span>`;
+        btn.setAttribute('aria-label', `Cambiar tema (actual: ${current})`);
+        btn.setAttribute('title', `Cambiar tema (actual: ${current})`);
       }
 
       function applyTheme(mode) {
@@ -2508,7 +2536,13 @@
       }
 
       function renderPrivacyBtn() {
-        $('privacy-btn').innerHTML = `${hideAmounts ? EYE_OFF : EYE_ON}<span class="hidden sm:inline">${hideAmounts ? 'Mostrar' : 'Ocultar'}</span>`;
+        const action = hideAmounts ? 'Mostrar montos' : 'Ocultar montos';
+        document.querySelectorAll('[data-toggle-privacy]').forEach((btn) => {
+          btn.innerHTML = `${hideAmounts ? EYE_OFF : EYE_ON}${btn.hasAttribute('data-menu-label') ? `<span class="mobile-menu-item-label">${action}</span>` : ''}`;
+          btn.setAttribute('aria-label', action);
+          btn.setAttribute('title', action);
+          btn.setAttribute('aria-pressed', String(hideAmounts));
+        });
         renderAccountTotalPrivacyBtn();
       }
 
@@ -2521,7 +2555,7 @@
         btn.setAttribute('title', `${action} saldo total en cuentas`);
         btn.setAttribute('aria-pressed', hideAccountTotal ? 'true' : 'false');
       }
-      $('privacy-btn').onclick = togglePrivacy;
+      document.querySelectorAll('[data-toggle-privacy]').forEach((b) => { b.onclick = togglePrivacy; });
       document.querySelectorAll('[data-toggle-account-total-privacy]').forEach((b) => { b.onclick = toggleAccountTotalPrivacy; });
 
       document.addEventListener('keydown', (e) => {
@@ -2626,21 +2660,32 @@
 
       const mobileMoreBtn = $('mobile-more-btn');
       const mobileMoreMenu = $('mobile-more-menu');
-      mobileMoreBtn.onclick = () => {
-        const open = mobileMoreMenu.classList.toggle('hidden') === false;
+      const setMobileMoreMenuOpen = (open) => {
+        mobileMoreMenu.classList.toggle('hidden', !open);
         mobileMoreBtn.setAttribute('aria-expanded', String(open));
+        mobileMoreBtn.setAttribute('aria-label', open ? 'Cerrar menú de opciones' : 'Abrir menú de opciones');
+        mobileMoreBtn.setAttribute('title', open ? 'Cerrar menú de opciones' : 'Abrir menú de opciones');
+      };
+      mobileMoreBtn.onclick = () => {
+        setMobileMoreMenuOpen(mobileMoreMenu.classList.contains('hidden'));
       };
       document.querySelectorAll('[data-secondary-view]').forEach((btn) => {
         btn.onclick = () => {
-          mobileMoreMenu.classList.add('hidden');
-          mobileMoreBtn.setAttribute('aria-expanded', 'false');
           switchView(btn.getAttribute('data-secondary-view'));
         };
       });
+      mobileMoreMenu.addEventListener('click', (event) => {
+        if (event.target.closest('button')) setMobileMoreMenuOpen(false);
+      }, true);
       document.addEventListener('click', (event) => {
         if (!event.target.closest('#mobile-more-btn, #mobile-more-menu')) {
-          mobileMoreMenu.classList.add('hidden');
-          mobileMoreBtn.setAttribute('aria-expanded', 'false');
+          setMobileMoreMenuOpen(false);
+        }
+      });
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && !mobileMoreMenu.classList.contains('hidden')) {
+          setMobileMoreMenuOpen(false);
+          mobileMoreBtn.focus();
         }
       });
 

@@ -26,7 +26,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <link rel="stylesheet" href="styles.css?v=24" />
+  <link rel="stylesheet" href="styles.css?v=25" />
 </head>
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased p-0 m-0 min-h-screen transition-colors duration-200">
 
@@ -236,31 +236,31 @@
 
         <nav class="px-3 space-y-1" aria-label="Navegación principal">
           <button type="button" data-view="balance" class="nav-btn w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors cursor-pointer">
-            <svg class="w-4 h-4 flex-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+            <span class="text-base leading-none flex-none" aria-hidden="true">🏠</span>
             <span>Inicio</span>
           </button>
           <button type="button" data-view="cartera" class="nav-btn w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors cursor-pointer">
-            <svg class="w-4 h-4 flex-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M16 15h2"/></svg>
+            <span class="text-base leading-none flex-none" aria-hidden="true">💳</span>
             <span>Cartera</span>
           </button>
           <button type="button" data-view="suscripciones" class="nav-btn w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors cursor-pointer">
-            <svg class="w-4 h-4 flex-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.5 9A7 7 0 0 1 18 7l2 5M4 12l2 5a7 7 0 0 0 12.5-2"/></svg>
+            <span class="text-base leading-none flex-none" aria-hidden="true">🔄</span>
             <span>Suscripciones</span>
           </button>
           <button type="button" data-view="analisis" class="nav-btn w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors cursor-pointer">
-            <svg class="w-4 h-4 flex-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-5 5"/></svg>
+            <span class="text-base leading-none flex-none" aria-hidden="true">📊</span>
             <span>Análisis</span>
           </button>
           <button type="button" data-view="historial" class="nav-btn w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors cursor-pointer">
-            <svg class="w-4 h-4 flex-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <span class="text-base leading-none flex-none" aria-hidden="true">🔎</span>
             <span>Movimientos</span>
           </button>
           <button type="button" data-view="ahorros" class="nav-btn w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors cursor-pointer">
-            <svg class="w-4 h-4 flex-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg>
+            <span class="text-base leading-none flex-none" aria-hidden="true">🏦</span>
             <span>Ahorros</span>
           </button>
           <button type="button" data-view="configuracion" class="nav-btn w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors cursor-pointer">
-            <svg class="w-4 h-4 flex-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.7 1l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.7-1l-1.7.7-1.4-2.4L5.3 15a8 8 0 0 1 0-2l-1.4-1.1 1.4-2.4 1.7.7a8 8 0 0 1 1.7-1L9 7.4h2.8l.3 1.8a8 8 0 0 1 1.7 1l1.7-.7 1.4 2.4-1.4 1.1a8 8 0 0 1-.1 2Z"/></svg>
+            <span class="text-base leading-none flex-none" aria-hidden="true">⚙️</span>
             <span>Configuración</span>
           </button>
         </nav>
@@ -902,23 +902,23 @@
     <!-- MOBILE BOTTOM BAR -->
     <nav class="mobile-bottom-nav lg:hidden fixed bottom-0 inset-x-0 z-30 bg-[var(--card)]/95 backdrop-blur-md border-t border-[var(--border)] px-1 pt-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] grid grid-cols-5 gap-0.5" aria-label="Navegación móvil">
       <button type="button" data-view="balance" class="mob-tab tap-scale min-h-[50px] flex flex-col items-center justify-center gap-0.5 py-1 rounded-xl text-xs cursor-pointer">
-        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+        <span class="text-lg leading-none" aria-hidden="true">🏠</span>
         <span>Inicio</span>
       </button>
       <button type="button" data-view="cartera" class="mob-tab tap-scale min-h-[50px] flex flex-col items-center justify-center gap-0.5 py-1 rounded-xl text-xs cursor-pointer">
-        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M16 15h2"/></svg>
+        <span class="text-lg leading-none" aria-hidden="true">💳</span>
         <span>Cartera</span>
       </button>
       <button type="button" data-view="historial" aria-label="Movimientos" class="mob-tab tap-scale min-h-[50px] flex flex-col items-center justify-center gap-0.5 py-1 rounded-xl text-xs cursor-pointer">
-        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <span class="text-lg leading-none" aria-hidden="true">🔎</span>
         <span>Movim.</span>
       </button>
       <button type="button" data-view="suscripciones" aria-label="Suscripciones" class="mob-tab tap-scale min-h-[50px] flex flex-col items-center justify-center gap-0.5 py-1 rounded-xl text-xs cursor-pointer">
-        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.5 9A7 7 0 0 1 18 7l2 5M4 12l2 5a7 7 0 0 0 12.5-2"/></svg>
+        <span class="text-lg leading-none" aria-hidden="true">🔄</span>
         <span>Suscrip.</span>
       </button>
       <button type="button" data-view="analisis" class="mob-tab tap-scale min-h-[50px] flex flex-col items-center justify-center gap-0.5 py-1 rounded-xl text-xs cursor-pointer">
-        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-5 5"/></svg>
+        <span class="text-lg leading-none" aria-hidden="true">📊</span>
         <span>Análisis</span>
       </button>
     </nav>
@@ -1555,29 +1555,46 @@
         return `<span style="width:${size}px;height:${size}px" class="brand-icon rounded-xl bg-[var(--content)] border border-[var(--border)] grid place-items-center flex-none overflow-hidden" data-brand-name="${esc(identity.name)}" data-brand-id="${esc(identity.brandId)}">${img}<span class="brand-icon-fallback w-full h-full place-items-center text-base" ${fallbackAttrs}>${esc(identity.fallback)}</span></span>`;
       }
 
-      const CATEGORY_ICON_PATHS = {
-        comida: '<path d="M7 3v7M4 3v4a3 3 0 0 0 6 0V3M7 10v11M16 3v18M16 3a4 4 0 0 1 4 4v5h-4"/>',
-        transporte: '<path d="m5 11 1.5-5h11L19 11M4 11h16v7H4zM7 18v2M17 18v2M7 14h.01M17 14h.01"/>',
-        hogar: '<path d="m3 10 9-7 9 7M5 9v12h14V9M9 21v-7h6v7"/>',
-        salud: '<path d="M12 3v18M3 12h18"/>',
-        ocio: '<path d="M6 12h4m-2-2v4m7-2h.01M18 10h.01M7 6h10a4 4 0 0 1 4 4v5a3 3 0 0 1-5 2l-2-2h-4l-2 2a3 3 0 0 1-5-2v-5a4 4 0 0 1 4-4Z"/>',
-        compras: '<path d="M5 8h14l1 13H4L5 8ZM9 8a3 3 0 0 1 6 0"/>',
-        suscripciones: '<path d="M20 7v5h-5M4 17v-5h5M5.5 9A7 7 0 0 1 18 7l2 5M4 12l2 5a7 7 0 0 0 12.5-2"/>',
-        otros: '<path d="M4 7h16M4 12h16M4 17h16"/>',
-        deposito: '<path d="M12 3v12m0 0 5-5m-5 5-5-5M4 20h16"/>',
-        'deposito a ahorro': '<path d="M12 3v12m0 0 5-5m-5 5-5-5M4 20h16"/>',
-        retiro: '<path d="M12 21V9m0 0 5 5m-5-5-5 5M4 4h16"/>',
-        'retiro de ahorro': '<path d="M12 21V9m0 0 5 5m-5-5-5 5M4 4h16"/>',
-        transferencia: '<path d="M7 7h14m0 0-4-4m4 4-4 4M17 17H3m0 0 4 4m-4-4 4-4"/>',
-        sueldo: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 12h18M10 12v2h4v-2"/>',
-        ventas: '<path d="m20 13-7 7-10-10V3h7l10 10ZM7 7h.01"/>',
-        regalo: '<path d="M3 9h18v12H3zM2 5h20v4H2zM12 5v16M12 5H8a2 2 0 1 1 2-2c2 0 2 2 2 2ZM12 5h4a2 2 0 1 0-2-2c-2 0-2 2-2 2Z"/>',
-        'metas personales': '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>'
+      const CAT_PREFS_KEY = 'mf_cat_prefs_v1';
+      function getCatPrefs() {
+        const base = { gasto: { order: [], custom: [] }, ingreso: { order: [], custom: [] } };
+        const raw = readJSON(CAT_PREFS_KEY, null);
+        if (!raw || typeof raw !== 'object') return base;
+        ['gasto', 'ingreso'].forEach((t) => {
+          const src = raw[t] || {};
+          base[t].order = Array.isArray(src.order) ? src.order.filter((x) => typeof x === 'string' && x.trim()) : [];
+          base[t].custom = Array.isArray(src.custom)
+            ? src.custom.filter((c) => c && typeof c.name === 'string' && c.name.trim()).map((c) => ({ name: c.name.trim().slice(0, 24), icon: String(c.icon || '🏷️').trim() || '🏷️' }))
+            : [];
+        });
+        return base;
+      }
+      function saveCatPrefs(prefs) {
+        try { localStorage.setItem(CAT_PREFS_KEY, JSON.stringify(prefs)); } catch (e) {}
+      }
+
+      const EXTRA_CATEGORY_EMOJIS = {
+        deposito: '⬇️',
+        'deposito a ahorro': '⬇️',
+        retiro: '⬆️',
+        'retiro de ahorro': '⬆️',
+        transferencia: '⇄'
       };
+      function getCategoryEmoji(name) {
+        const raw = String(name || '').trim();
+        if (!raw) return '📌';
+        if (CAT_ICONS[raw]) return CAT_ICONS[raw];
+        const prefs = getCatPrefs();
+        const customHit = [...prefs.gasto.custom, ...prefs.ingreso.custom].find((c) => normStr(c.name) === normStr(raw));
+        if (customHit?.icon) return customHit.icon;
+        const key = normStr(raw);
+        if (EXTRA_CATEGORY_EMOJIS[key]) return EXTRA_CATEGORY_EMOJIS[key];
+        const knownKey = Object.keys(CAT_ICONS).find((k) => normStr(k) === key);
+        return knownKey ? CAT_ICONS[knownKey] : '📌';
+      }
       function categoryIconHtml(name, size = 20) {
-        const key = normStr(name);
-        const path = CATEGORY_ICON_PATHS[key] || '<circle cx="12" cy="12" r="9"/><path d="M12 8v4l3 2"/>';
-        return `<svg class="category-icon-svg" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${path}</svg>`;
+        const emoji = getCategoryEmoji(name);
+        return `<span class="category-emoji-icon inline-grid place-items-center flex-none leading-none select-none" style="font-size:${Math.max(14, Math.round(size * 0.92))}px;width:${size}px;height:${size}px" aria-hidden="true">${esc(emoji)}</span>`;
       }
 
       function createSearchDropdown({ host, inputId, placeholder, items, initialValue = '', topCount = 10, maxLen = 40, onSelect }) {
@@ -3597,14 +3614,16 @@
                       <div class="text-[11px] text-[var(--muted-foreground)] tabular-nums truncate">${hasT ? `${fm(bal)} de ${fm(g.amt)}` : `${fm(bal)} ahorrados`}</div>
                     </div>
                   </div>
-                  <div class="flex items-center gap-1.5 flex-none">
+                  <div class="flex items-center gap-1 flex-none">
                     <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full ${done ? 'soft-success' : 'soft-savings'}">${hasT ? (done ? '✓ 100%' : `${pct}%`) : 'Libre'}</span>
-                    <button type="button" aria-label="Abonar a meta" class="dg-add tap-scale w-7 h-7 rounded-lg bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] text-xs font-bold grid place-items-center cursor-pointer">+</button>
+                    <button type="button" aria-label="Abonar a meta" title="Abonar a meta" class="dg-add tap-scale w-7 h-7 rounded-lg bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] text-xs font-bold grid place-items-center cursor-pointer">+</button>
+                    <button type="button" aria-label="Retirar de meta" title="Retirar de meta" class="dg-ret tap-scale w-7 h-7 rounded-lg bg-[var(--card)] border border-[var(--border)] hover:border-[var(--error)] text-xs font-bold grid place-items-center cursor-pointer ${bal <= 0 ? 'opacity-45' : ''}">−</button>
                   </div>
                 </div>
                 ${hasT ? `<div class="h-1.5 rounded-full bg-[var(--card)] overflow-hidden"><div class="progress-fill h-full rounded-full" style="width:${pct}%; background:${done ? 'var(--success)' : 'var(--savings)'};"></div></div>` : ''}
               `;
               item.querySelector('.dg-add').onclick = () => openTxModal('gdep', g.cat);
+              item.querySelector('.dg-ret').onclick = () => bal > 0 ? openTxModal('gret', g.cat) : toast('Esta meta aún no tiene saldo para retirar');
               dg.appendChild(item);
             });
             if (state.gdef.length > 3) {
@@ -4462,7 +4481,33 @@
         if (t === 'gdep' || t === 'gret') return state.gdef.map((g) => g.cat);
         if (t === 'ngoal') return GOAL_TYPES.map((x) => x.label);
         if (t === 'deposito' || t === 'retiro') return getAccts();
-        if (t === 'gasto' || t === 'ingreso') return [...CATS[t], GOAL_LINK_CAT];
+        if (t === 'gasto' || t === 'ingreso') {
+          const prefs = getCatPrefs()[t];
+          const base = [...CATS[t], ...prefs.custom.map((c) => c.name), GOAL_LINK_CAT];
+          const unique = [];
+          const seen = new Set();
+          base.forEach((name) => {
+            const k = normStr(name);
+            if (!seen.has(k)) { seen.add(k); unique.push(name); }
+          });
+          if (!prefs.order.length) return unique;
+          const ordered = [];
+          const used = new Set();
+          prefs.order.forEach((name) => {
+            const match = unique.find((u) => normStr(u) === normStr(name));
+            if (match && !used.has(normStr(match))) {
+              used.add(normStr(match));
+              ordered.push(match);
+            }
+          });
+          unique.forEach((u) => {
+            if (!used.has(normStr(u))) {
+              used.add(normStr(u));
+              ordered.push(u);
+            }
+          });
+          return ordered;
+        }
         return CATS[t] || [];
       }
 
@@ -4488,6 +4533,116 @@
       $('tx-pago-trigger').onclick = () => setTxOpenDropdown('pago');
       $('tx-acct-trigger').onclick = () => setTxOpenDropdown('acct');
       $('tx-to-acct-trigger').onclick = () => setTxOpenDropdown('toAcct');
+
+      function renderEditableCategoryDropdown(menuEl, typeKey, options, selectedVal) {
+        menuEl.innerHTML = '';
+        const prefs = getCatPrefs();
+        const customSet = new Set(prefs[typeKey].custom.map((c) => normStr(c.name)));
+        const currentOrder = options.map((o) => o.value);
+
+        const moveCat = (idx, dir) => {
+          const nextIdx = idx + dir;
+          if (nextIdx < 0 || nextIdx >= currentOrder.length) return;
+          const updated = currentOrder.slice();
+          const [moved] = updated.splice(idx, 1);
+          updated.splice(nextIdx, 0, moved);
+          const p = getCatPrefs();
+          p[typeKey].order = updated;
+          saveCatPrefs(p);
+          renderEditableCategoryDropdown(menuEl, typeKey, updated.map((val) => ({ value: val, label: val, iconHtml: categoryIconHtml(val, 22) })), txCtx.cat);
+        };
+
+        options.forEach((opt, idx) => {
+          const on = opt.value === selectedVal;
+          const isCustom = customSet.has(normStr(opt.value));
+          const row = document.createElement('div');
+          row.className = `flex items-center gap-1 rounded-xl px-1.5 py-0.5 transition-colors ${on ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'hover:bg-[var(--content)] text-[var(--foreground)]'}`;
+          row.innerHTML = `
+            <button type="button" class="cat-pick flex-1 min-w-0 px-2 py-2 min-h-[42px] sm:min-h-[36px] flex items-center gap-2 text-left text-sm sm:text-xs cursor-pointer ${on ? 'font-semibold' : ''}">
+              ${dropdownOptionIconHtml(opt, 24)}
+              <span class="truncate">${esc(opt.label)}</span>
+              ${on ? '<span class="ml-auto text-xs">✓</span>' : ''}
+            </button>
+            <div class="flex items-center gap-0.5 flex-none">
+              <button type="button" class="cat-up w-7 h-7 rounded-lg grid place-items-center text-xs cursor-pointer ${idx === 0 ? 'opacity-25 pointer-events-none' : (on ? 'hover:bg-white/15' : 'text-[var(--muted-foreground)] hover:bg-[var(--card)]')}" title="Subir" aria-label="Subir ${esc(opt.label)}">↑</button>
+              <button type="button" class="cat-dn w-7 h-7 rounded-lg grid place-items-center text-xs cursor-pointer ${idx === options.length - 1 ? 'opacity-25 pointer-events-none' : (on ? 'hover:bg-white/15' : 'text-[var(--muted-foreground)] hover:bg-[var(--card)]')}" title="Bajar" aria-label="Bajar ${esc(opt.label)}">↓</button>
+              ${isCustom ? `<button type="button" class="cat-del w-7 h-7 rounded-lg grid place-items-center text-xs cursor-pointer ${on ? 'hover:bg-white/15' : 'text-[var(--muted-foreground)] hover:text-[var(--error)] hover:bg-[var(--card)]'}" title="Eliminar categoría" aria-label="Eliminar ${esc(opt.label)}">×</button>` : ''}
+            </div>
+          `;
+          row.querySelector('.cat-pick').onclick = () => {
+            txCtx.openDd = null;
+            txCtx.cat = opt.value;
+            renderTxDropdowns();
+          };
+          row.querySelector('.cat-up').onclick = (e) => { e.stopPropagation(); moveCat(idx, -1); };
+          row.querySelector('.cat-dn').onclick = (e) => { e.stopPropagation(); moveCat(idx, 1); };
+          const delBtn = row.querySelector('.cat-del');
+          if (delBtn) {
+            delBtn.onclick = (e) => {
+              e.stopPropagation();
+              const p = getCatPrefs();
+              p[typeKey].custom = p[typeKey].custom.filter((c) => normStr(c.name) !== normStr(opt.value));
+              p[typeKey].order = p[typeKey].order.filter((n) => normStr(n) !== normStr(opt.value));
+              saveCatPrefs(p);
+              if (normStr(txCtx.cat) === normStr(opt.value)) txCtx.cat = '';
+              renderTxDropdowns();
+              txCtx.openDd = 'cat';
+              $('tx-cat-menu').classList.remove('hidden');
+            };
+          }
+          menuEl.appendChild(row);
+        });
+
+        const addBox = document.createElement('div');
+        addBox.className = 'mt-1.5 pt-1.5 border-t border-[var(--border)]';
+        addBox.innerHTML = `
+          <button type="button" class="cat-add-tog w-full px-3 py-2 rounded-xl text-xs font-semibold text-[var(--primary)] hover:bg-[var(--content)] flex items-center justify-center gap-1.5 cursor-pointer">+ Nueva categoría personalizada</button>
+          <div class="cat-add-form hidden p-2 space-y-2 rounded-xl bg-[var(--content)]/65 border border-[var(--border)]">
+            <div class="flex items-center gap-1 overflow-x-auto no-scrollbar pb-0.5">
+              ${['✨', '🐶', '☕', '✈️', '🏋️', '🎵', '📚', '💡', '🍕', '🛠️'].map((em) => `<button type="button" data-pick-em="${em}" class="w-7 h-7 rounded-lg bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] text-sm grid place-items-center flex-none cursor-pointer">${em}</button>`).join('')}
+            </div>
+            <div class="flex items-center gap-1.5">
+              <input type="text" class="cat-new-ico input-field w-11 h-9 px-1 text-center text-base flex-none" maxlength="4" value="🏷️" aria-label="Emoji de categoría" />
+              <input type="text" class="cat-new-name input-field flex-1 min-w-0 h-9 px-2.5 text-xs" maxlength="24" placeholder="Nombre (ej. Mascotas)" aria-label="Nombre de categoría personalizada" />
+              <button type="button" class="cat-new-save btn-primary h-9 px-3 text-xs flex-none">Guardar</button>
+            </div>
+          </div>
+        `;
+        const togBtn = addBox.querySelector('.cat-add-tog');
+        const formEl = addBox.querySelector('.cat-add-form');
+        const icoIn = addBox.querySelector('.cat-new-ico');
+        const nameIn = addBox.querySelector('.cat-new-name');
+        togBtn.onclick = (e) => {
+          e.stopPropagation();
+          togBtn.classList.add('hidden');
+          formEl.classList.remove('hidden');
+          nameIn.focus();
+        };
+        addBox.querySelectorAll('[data-pick-em]').forEach((eb) => {
+          eb.onclick = (e) => {
+            e.stopPropagation();
+            icoIn.value = eb.getAttribute('data-pick-em');
+          };
+        });
+        const saveNewCat = () => {
+          const clean = nameIn.value.replace(/\s+/g, ' ').trim().slice(0, 24);
+          if (!clean) return toast('Escribe un nombre para la categoría');
+          const allExisting = catsFor(typeKey);
+          if (allExisting.some((x) => normStr(x) === normStr(clean))) return toast('Esa categoría ya existe');
+          const emoji = icoIn.value.trim() || '🏷️';
+          const p = getCatPrefs();
+          p[typeKey].custom.push({ name: clean, icon: emoji });
+          p[typeKey].order = [clean, ...(p[typeKey].order.length ? p[typeKey].order : currentOrder)];
+          saveCatPrefs(p);
+          txCtx.cat = clean;
+          txCtx.openDd = null;
+          renderTxDropdowns();
+          toast(`Categoría "${clean}" guardada ✓`);
+        };
+        addBox.querySelector('.cat-new-save').onclick = (e) => { e.stopPropagation(); saveNewCat(); };
+        nameIn.onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); saveNewCat(); } };
+        menuEl.appendChild(addBox);
+      }
 
       function renderDropdownOptions(menuEl, options, selectedVal, onPick) {
         menuEl.innerHTML = '';
@@ -4642,10 +4797,14 @@
           });
           const curCatOpt = catOptions.find((o) => o.value === txCtx.cat);
           $('tx-cat-val').innerHTML = curCatOpt ? selectedDropdownValueHtml(curCatOpt) : 'Seleccionar';
-          renderDropdownOptions($('tx-cat-menu'), catOptions, txCtx.cat, (c) => {
-            txCtx.cat = c;
-            renderTxDropdowns();
-          });
+          if (two) {
+            renderEditableCategoryDropdown($('tx-cat-menu'), t, catOptions, txCtx.cat);
+          } else {
+            renderDropdownOptions($('tx-cat-menu'), catOptions, txCtx.cat, (c) => {
+              txCtx.cat = c;
+              renderTxDropdowns();
+            });
+          }
         }
 
         // Meta vinculada (cuando Categoría = Metas personales en Gasto/Ingreso)

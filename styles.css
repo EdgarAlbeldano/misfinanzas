@@ -130,6 +130,19 @@ html, body {
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
 }
 
+body [class*="text-[11px]"] {
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
+body [class*="text-[10px]"] {
+  font-size: 0.6875rem;
+  line-height: 1.35;
+}
+body [class*="text-[9px]"] {
+  font-size: 0.625rem;
+  line-height: 1.3;
+}
+
 button, a, input, select, textarea, [role="button"], .tap-scale, .chart-hit {
   touch-action: manipulation;
 }
@@ -313,7 +326,7 @@ input[type="number"] {
 }
 .account-type-label {
   color: var(--muted-foreground);
-  font-size: 0.625rem;
+  font-size: 0.6875rem;
   font-weight: 700;
   letter-spacing: 0.1em;
   line-height: 1.2;
@@ -362,12 +375,11 @@ input[type="number"] {
 .credit-metric-label,
 .credit-period-label {
   color: var(--muted-foreground);
-  font-size: 0.625rem;
+  font-size: 0.6875rem;
   font-weight: 700;
-  letter-spacing: 0.07em;
+  letter-spacing: 0.035em;
   line-height: 1.25;
 }
-.credit-card-type { text-transform: uppercase; }
 .credit-cutoff {
   display: flex;
   flex-direction: column;
@@ -381,7 +393,7 @@ input[type="number"] {
   line-height: 1.2;
 }
 .credit-cutoff-label,
-.credit-cutoff-count { font-size: 0.625rem; }
+.credit-cutoff-count { font-size: 0.6875rem; }
 .credit-cutoff-count { opacity: 0.85; }
 .credit-pending-balance,
 .credit-cycle-balance {
@@ -470,7 +482,7 @@ input[type="number"] {
 .subscription-field-label,
 .subscription-frequency {
   color: var(--muted-foreground);
-  font-size: 0.65rem;
+  font-size: 0.7rem;
   line-height: 1.35;
 }
 .subscription-next-payment {
@@ -492,7 +504,7 @@ input[type="number"] {
   padding: 0.35rem 0.55rem;
   border: 1px solid color-mix(in srgb, var(--primary) 14%, transparent);
   border-radius: 9999px;
-  font-size: 0.65rem;
+  font-size: 0.7rem;
   font-weight: 700;
   white-space: nowrap;
 }
@@ -561,12 +573,12 @@ input[type="number"] {
 }
 .analytics-axis-label {
   fill: var(--muted-foreground);
-  font-size: 9px;
+  font-size: 10px;
   font-weight: 500;
 }
 .analytics-month-label {
   fill: var(--muted-foreground);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 600;
 }
 .analytics-bar-group { cursor: pointer; }
@@ -594,7 +606,7 @@ input[type="number"] {
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
   background: color-mix(in srgb, var(--card) 70%, var(--content));
-  font-size: 0.7rem;
+  font-size: 0.75rem;
 }
 .analytics-total-label {
   display: inline-flex;
@@ -619,7 +631,7 @@ input[type="number"] {
 .analytics-list-heading {
   padding: 0 0.65rem 0.35rem;
   color: var(--muted-foreground);
-  font-size: 0.625rem;
+  font-size: 0.6875rem;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -639,7 +651,7 @@ input[type="number"] {
 .analytics-more-categories {
   padding: 0.35rem 0.65rem 0;
   color: var(--muted-foreground);
-  font-size: 0.625rem;
+  font-size: 0.6875rem;
 }
 
 /* =========================================================================
@@ -794,7 +806,7 @@ button:disabled,
 }
 .filter-field-label {
   color: var(--muted-foreground);
-  font-size: 0.68rem;
+  font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.045em;
   line-height: 1.2;
@@ -878,7 +890,7 @@ button:disabled,
   max-width: 100%;
   padding: 0.35rem 0.75rem;
   border-radius: 9999px;
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   font-weight: 650;
   line-height: 1.2;
   cursor: pointer;
@@ -913,6 +925,10 @@ button:disabled,
   .tx-dd-group > button { min-height: 56px; }
 }
 .sdd-wrap [id$="-panel"] { -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+.sdd-wrap [id$="-panel"]:not(.hidden) {
+  transform-origin: top center;
+  animation: dropdownPopIn 0.18s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
 
 /* =========================================================================
    DESIGN SYSTEM: BADGES SEMÁNTICOS
@@ -939,42 +955,51 @@ button:disabled,
 }
 
 /* =========================================================================
-   DESIGN SYSTEM: MODALES Y BOTTOM SHEETS
+   DESIGN SYSTEM: MODALES FLOTANTES
    ========================================================================= */
 .modal-backdrop {
   position: fixed;
   inset: 0;
   z-index: 40;
-  background: rgba(9, 11, 16, 0.52);
-  backdrop-filter: blur(6px);
+  background: rgba(9, 11, 16, 0.54);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: center;
-  padding: 0;
-  transition: padding-bottom 0.16s ease-out;
+  padding:
+    max(0.875rem, env(safe-area-inset-top))
+    max(0.875rem, env(safe-area-inset-right))
+    max(0.875rem, env(safe-area-inset-bottom))
+    max(0.875rem, env(safe-area-inset-left));
+  transition: padding-bottom 0.18s ease-out;
 }
 @media (min-width: 640px) {
   .modal-backdrop {
-    align-items: center;
-    padding: 1rem;
+    padding: 1.5rem;
   }
 }
 
 .modal-sheet {
   width: 100%;
   background: var(--card-elevated);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+  border: 1px solid color-mix(in srgb, var(--border) 82%, var(--foreground) 8%);
+  border-radius: var(--radius-xl);
   padding: 1.25rem;
-  padding-bottom: max(1.25rem, env(safe-area-inset-bottom));
-  box-shadow: var(--shadow-lg);
+  box-shadow:
+    0 24px 56px -12px rgba(9, 11, 16, 0.28),
+    0 8px 22px -6px rgba(9, 11, 16, 0.12),
+    0 0 0 1px color-mix(in srgb, var(--foreground) 4%, transparent);
   overflow-y: auto;
   overscroll-behavior: contain;
-  max-height: min(90dvh, calc(var(--vvh, 100dvh) - 1rem));
-  animation: sheetUp 0.22s cubic-bezier(0.2, 0.85, 0.25, 1);
+  -webkit-overflow-scrolling: touch;
+  max-height: min(86dvh, calc(var(--vvh, 100dvh) - 2rem));
+  transform-origin: center 65%;
+  will-change: transform, opacity;
+  animation: floatModalIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 @media (min-width: 640px) {
-  .modal-sheet { border-radius: var(--radius-lg); }
+  .modal-sheet { padding: 1.375rem; }
 }
 
 @media (max-width: 1024px), (pointer: coarse) {
@@ -1011,6 +1036,10 @@ button:disabled,
   border-radius: var(--radius-lg);
   background: var(--card);
   box-shadow: var(--shadow-lg);
+  transform-origin: top right;
+}
+.mobile-more-menu:not(.hidden) {
+  animation: menuPopIn 0.22s cubic-bezier(0.22, 1.15, 0.36, 1) both;
 }
 .mobile-more-menu button {
   display: block;
@@ -1029,7 +1058,7 @@ button:disabled,
 .mobile-menu-heading {
   padding: 0.45rem 0.7rem 0.35rem;
   color: var(--muted-foreground);
-  font-size: 0.66rem;
+  font-size: 0.72rem;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -1057,7 +1086,7 @@ button:disabled,
 .mobile-menu-item-detail,
 .mobile-menu-account-copy > .sync-lbl-el {
   color: var(--muted-foreground);
-  font-size: 0.68rem;
+  font-size: 0.72rem;
   font-weight: 500;
 }
 .mobile-menu-divider {
@@ -1128,7 +1157,7 @@ button:disabled,
 }
 .wallet-tab { flex: 1; }
 .subs-tab { flex: 1 0 auto; white-space: nowrap; }
-.mob-tab { min-width: 0; padding-inline: 0.1rem; font-size: 0.64rem; }
+.mob-tab { min-width: 0; padding-inline: 0.1rem; font-size: 0.72rem; }
 .mob-tab > span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .wallet-tab:hover, .subs-tab:hover { color: var(--foreground); background: var(--content); }
 .wallet-tab.is-active, .subs-tab.is-active {
@@ -1153,7 +1182,7 @@ button:disabled,
   padding: 0.35rem 0.15rem;
   color: var(--muted-foreground);
   text-align: center;
-  font-size: 0.65rem;
+  font-size: 0.7rem;
   font-weight: 700;
 }
 .subs-calendar-day {
@@ -1169,7 +1198,7 @@ button:disabled,
 .subs-calendar-day.has-charge { background: color-mix(in srgb, var(--primary) 7%, var(--card)); }
 .subs-calendar-date {
   display: block;
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
@@ -1178,11 +1207,12 @@ button:disabled,
   margin-top: 0.15rem;
   overflow: hidden;
   color: var(--primary);
-  font-size: 0.58rem;
+  font-size: 0.65rem;
   line-height: 1.2;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+.subs-calendar-count-compact { display: none; }
 .subs-calendar-amount { color: var(--muted-foreground); }
 .subscription-state-empty {
   border-style: dashed;
@@ -1199,16 +1229,21 @@ button:disabled,
   .quick-add-btn { right: 1.5rem; bottom: 1.5rem; }
 }
 @media (max-width: 420px) {
-  .wallet-tab, .subs-tab { padding-inline: 0.45rem; font-size: 0.68rem; }
+  .wallet-tab, .subs-tab { padding-inline: 0.45rem; font-size: 0.72rem; }
   .subs-calendar { gap: 0.2rem; }
-  .subs-calendar-day { min-height: 3.5rem; padding: 0.25rem; }
-  .subs-calendar-count, .subs-calendar-amount { font-size: 0.52rem; }
+  .subs-calendar-day { min-height: 3.5rem; padding: 0.25rem 1px; }
+  .subs-calendar-count, .subs-calendar-amount { font-size: 0.6rem; }
+}
+@media (max-width: 340px) {
+  .subs-calendar-count-full,
+  .subs-calendar-amount { display: none; }
+  .subs-calendar-count-compact { display: inline; }
 }
 @media (max-width: 520px) {
   .mobile-balance-header { flex-direction: column; }
 }
 @media (max-width: 380px) {
-  .mob-tab { font-size: 0.55rem; }
+  .mob-tab { font-size: 0.68rem; }
   nav[aria-label="Navegación móvil"] { gap: 0; padding-inline: 0.25rem; }
 }
 
@@ -1220,9 +1255,25 @@ button:disabled,
 .no-scrollbar { scrollbar-width: none; -webkit-overflow-scrolling: touch; }
 .wrap-text { overflow: visible; text-overflow: clip; white-space: normal; overflow-wrap: break-word; }
 
-@keyframes sheetUp {
-  from { opacity: 0; transform: translateY(20px) scale(0.99); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
+@keyframes floatModalIn {
+  0% { opacity: 0; transform: translate3d(0, 22px, 0) scale(0.92); }
+  65% { opacity: 1; transform: translate3d(0, -3px, 0) scale(1.012); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+
+@keyframes modalItemIn {
+  from { opacity: 0; transform: translate3d(0, 8px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+@keyframes menuPopIn {
+  0% { opacity: 0; transform: translate3d(0, -8px, 0) scale(0.94); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+
+@keyframes dropdownPopIn {
+  0% { opacity: 0; transform: translate3d(0, -6px, 0) scale(0.97); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
 }
 
 @keyframes fadeView {
@@ -1341,7 +1392,7 @@ button:disabled,
     padding: 0.45rem 0.2rem;
     gap: 0.25rem;
     border-radius: 0.9rem;
-    font-size: 0.68rem;
+    font-size: 0.72rem;
     line-height: 1.1;
     white-space: nowrap;
   }
@@ -1395,6 +1446,8 @@ button:disabled,
     box-shadow: 0 10px 24px -8px color-mix(in srgb, var(--primary) 72%, transparent);
   }
 
+  #quick-add-btn { display: none !important; }
+
   #scroll-top-btn {
     bottom: calc(9.5rem + env(safe-area-inset-bottom, 0px));
   }
@@ -1415,8 +1468,16 @@ button:disabled,
 }
 
 @media (max-width: 380px) {
-  .mobile-quick-actions > button { font-size: 0.62rem; }
-  .mobile-quick-actions { gap: 0.3rem; }
+  .mobile-quick-actions > button { font-size: 0.68rem; }
+  .mobile-quick-actions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+  .mobile-quick-actions > button {
+    min-height: 3rem;
+    padding-inline: 0.75rem;
+    font-size: 0.75rem;
+  }
 }
 .movement-row-meta {
   display: flex;
@@ -1443,7 +1504,7 @@ button:disabled,
 .movement-account-chip {
   gap: 0.25rem;
   max-width: 9rem;
-  font-size: 0.68rem;
+  font-size: 0.72rem;
   white-space: nowrap;
 }
 .movement-account-chip > span:last-child {
@@ -1458,7 +1519,7 @@ button:disabled,
 .movement-account-arrow,
 .operation-account-arrow {
   color: var(--muted-foreground);
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   flex: none;
 }
 .operation-account-summary,
@@ -1549,19 +1610,39 @@ button:disabled,
   from { opacity: 1; }
   to { opacity: 0; }
 }
-@keyframes sheetDown {
-  from { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
-  to { opacity: 0; transform: translate3d(0, 16px, 0) scale(0.985); }
+@keyframes floatModalOut {
+  0% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+  100% { opacity: 0; transform: translate3d(0, 14px, 0) scale(0.94); }
 }
 .modal-backdrop:not(.hidden) {
-  animation: backdropIn 0.16s ease-out both;
+  animation: backdropIn 0.22s ease-out both;
 }
+.modal-backdrop:not(.hidden):not(.is-closing) .modal-sheet > *,
+.modal-backdrop:not(.hidden):not(.is-closing) #tx-form-view > *,
+.modal-backdrop:not(.hidden):not(.is-closing) #tx-confirm-view > * {
+  animation: modalItemIn 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.modal-backdrop:not(.hidden):not(.is-closing) .modal-sheet > *:nth-child(1),
+.modal-backdrop:not(.hidden):not(.is-closing) #tx-form-view > *:nth-child(1),
+.modal-backdrop:not(.hidden):not(.is-closing) #tx-confirm-view > *:nth-child(1) { animation-delay: 25ms; }
+.modal-backdrop:not(.hidden):not(.is-closing) .modal-sheet > *:nth-child(2),
+.modal-backdrop:not(.hidden):not(.is-closing) #tx-form-view > *:nth-child(2),
+.modal-backdrop:not(.hidden):not(.is-closing) #tx-confirm-view > *:nth-child(2) { animation-delay: 55ms; }
+.modal-backdrop:not(.hidden):not(.is-closing) .modal-sheet > *:nth-child(3),
+.modal-backdrop:not(.hidden):not(.is-closing) #tx-form-view > *:nth-child(3),
+.modal-backdrop:not(.hidden):not(.is-closing) #tx-confirm-view > *:nth-child(3) { animation-delay: 85ms; }
+.modal-backdrop:not(.hidden):not(.is-closing) .modal-sheet > *:nth-child(4),
+.modal-backdrop:not(.hidden):not(.is-closing) #tx-form-view > *:nth-child(4),
+.modal-backdrop:not(.hidden):not(.is-closing) #tx-confirm-view > *:nth-child(4) { animation-delay: 115ms; }
+.modal-backdrop:not(.hidden):not(.is-closing) .modal-sheet > *:nth-child(n+5),
+.modal-backdrop:not(.hidden):not(.is-closing) #tx-form-view > *:nth-child(n+5),
+.modal-backdrop:not(.hidden):not(.is-closing) #tx-confirm-view > *:nth-child(n+5) { animation-delay: 145ms; }
 .modal-backdrop.is-closing {
-  animation: backdropOut 0.15s ease-in both;
+  animation: backdropOut 0.18s ease-in both;
   pointer-events: none;
 }
 .modal-backdrop.is-closing .modal-sheet {
-  animation: sheetDown 0.15s ease-in both;
+  animation: floatModalOut 0.18s cubic-bezier(0.4, 0, 1, 1) both;
 }
 
 @keyframes toastEnter {

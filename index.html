@@ -319,6 +319,9 @@
           </div>
 
           <div class="flex items-center gap-1.5 sm:gap-2 flex-none">
+            <button type="button" data-open-tx="gasto" aria-label="Registrar movimiento" title="Registrar movimiento" class="lg:hidden tap-scale h-11 w-11 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] grid place-items-center cursor-pointer">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+            </button>
             <div class="relative lg:hidden">
               <button id="mobile-more-btn" type="button" aria-label="Abrir menú de opciones" aria-expanded="false" aria-controls="mobile-more-menu" class="tap-scale h-11 min-w-[44px] px-3 rounded-xl bg-[var(--card)] border border-[var(--border)] text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer">
                 <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg>
@@ -592,7 +595,7 @@
           <div id="wallet-cards-pane" class="wallet-tab-panel hidden space-y-5" role="tabpanel" aria-labelledby="wallet-tab-cards">
             <div id="wallet-card-content"></div>
             <div class="wallet-capability-note surface-inset p-4 text-xs text-[var(--muted-foreground)]">
-              El registro actual conserva límite, saldo utilizado y fecha de corte. La fecha límite de pago, el pago mínimo y el importe para evitar intereses no están guardados; no se muestran valores calculados o supuestos.
+              El saldo pendiente conserva compras y pagos; el gasto del periodo incluye las parcialidades programadas para ese ciclo. La fecha límite de pago, el pago mínimo y el importe para evitar intereses no están guardados; no se muestran valores calculados o supuestos.
             </div>
           </div>
         </section>
@@ -898,9 +901,9 @@
         <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M16 15h2"/></svg>
         <span>Cartera</span>
       </button>
-      <button type="button" data-view="historial" class="mob-tab tap-scale min-h-[50px] flex flex-col items-center justify-center gap-0.5 py-1 rounded-xl text-xs cursor-pointer">
+      <button type="button" data-view="historial" aria-label="Movimientos" class="mob-tab tap-scale min-h-[50px] flex flex-col items-center justify-center gap-0.5 py-1 rounded-xl text-xs cursor-pointer">
         <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-        <span>Movimientos</span>
+        <span>Movim.</span>
       </button>
       <button type="button" data-view="suscripciones" aria-label="Suscripciones" class="mob-tab tap-scale min-h-[50px] flex flex-col items-center justify-center gap-0.5 py-1 rounded-xl text-xs cursor-pointer">
         <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.5 9A7 7 0 0 1 18 7l2 5M4 12l2 5a7 7 0 0 0 12.5-2"/></svg>
@@ -925,7 +928,6 @@
   <!-- MODAL: TRANSACCIÓN (PREMIUM FINTECH) -->
   <div id="tx-modal" class="modal-backdrop hidden">
     <div class="modal-sheet sm:max-w-lg space-y-4">
-      <div class="w-10 h-1 rounded-full bg-[var(--border)] mx-auto sm:hidden"></div>
 
       <!-- VISTA 1: FORMULARIO DE REGISTRO -->
       <div id="tx-form-view" class="space-y-4">
@@ -966,6 +968,18 @@
         <div id="tx-pago-pills-wrap" class="hidden space-y-1.5">
           <div class="text-xs font-semibold text-[var(--muted-foreground)]">Forma de pago</div>
           <div id="tx-pago-pills" class="grid grid-cols-3 gap-2"></div>
+        </div>
+
+        <div id="tx-installment-wrap" class="hidden rounded-2xl bg-[var(--content)] border border-[var(--border)] p-3.5 space-y-2.5">
+          <label class="flex items-center justify-between gap-3 text-xs font-semibold cursor-pointer">
+            <span>Compra a plazos</span>
+            <input id="tx-installment-toggle" type="checkbox" class="accent-[var(--primary)]" />
+          </label>
+          <div id="tx-installment-count-wrap" class="hidden flex items-center justify-between gap-3">
+            <label for="tx-installment-count" class="text-xs text-[var(--muted-foreground)]">Número de parcialidades (2 a 60)</label>
+            <input id="tx-installment-count" type="number" min="2" max="60" step="1" inputmode="numeric" value="3" class="input-field h-10 w-24 px-3 text-center text-sm font-semibold tabular-nums" />
+          </div>
+          <p class="text-[11px] text-[var(--muted-foreground)]">El total se divide en parcialidades iguales; no se calculan intereses.</p>
         </div>
 
         <!-- Contenedor unificado de selectores táctiles (Cuentas / Metas / Fecha) -->
@@ -1114,7 +1128,6 @@
   <!-- MODAL: CORTE DE MES -->
   <div id="cut-modal" class="modal-backdrop hidden">
     <div class="modal-sheet sm:max-w-2xl space-y-4">
-      <div class="w-10 h-1 rounded-full bg-[var(--border)] mx-auto sm:hidden"></div>
       <div class="flex items-center justify-between gap-2">
         <div>
           <h3 class="text-base font-bold">Corte de mes</h3>
@@ -1136,7 +1149,6 @@
   <!-- MODAL: ALTA / EDICIÓN DE CUENTA, TASA, TARJETA O SUSCRIPCIÓN -->
   <div id="acct-modal" class="modal-backdrop hidden">
     <div class="modal-sheet sm:max-w-md space-y-4">
-      <div class="w-10 h-1 rounded-full bg-[var(--border)] mx-auto sm:hidden"></div>
       <div class="flex items-center justify-between">
         <h3 id="acct-m-title" class="text-base font-bold">Configurar</h3>
         <button data-close-modal="acct-modal" type="button" aria-label="Cerrar" class="tap-scale w-10 h-10 sm:w-9 sm:h-9 rounded-full bg-[var(--content)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] grid place-items-center cursor-pointer">✕</button>
@@ -1153,7 +1165,6 @@
   <!-- MODAL: CUENTA Y SINCRONIZACIÓN (SESIÓN ACTIVA) -->
   <div id="sync-modal" class="modal-backdrop hidden">
     <div class="modal-sheet sm:max-w-sm space-y-4">
-      <div class="w-10 h-1 rounded-full bg-[var(--border)] mx-auto sm:hidden"></div>
       <div class="flex items-center justify-between">
         <div>
           <h3 class="text-base sm:text-sm font-bold">Cuenta y sincronización</h3>
@@ -1727,7 +1738,7 @@
 
         document.documentElement.style.setProperty('--vvh', `${Math.round(vvh)}px`);
         document.querySelectorAll('.modal-backdrop').forEach((modal) => {
-          modal.style.paddingBottom = kbOpen ? `${kbHeight}px` : '';
+          modal.style.paddingBottom = kbOpen ? `${kbHeight + 12}px` : '';
         });
 
         const mainArea = $('main-swipe-area');
@@ -1872,6 +1883,14 @@
           usedSubIds.add(id);
           return sub;
         });
+        const rows = (Array.isArray(src.rows) ? src.rows : []).map((row) => {
+          if (!row || typeof row !== 'object') return row;
+          return {
+            ...row,
+            acct: typeof row.acct === 'string' && row.acct.trim() ? row.acct : 'Efectivo',
+            pago: typeof row.pago === 'string' && row.pago.trim() ? row.pago : 'Efectivo'
+          };
+        });
         return {
           banks: Array.isArray(src.banks) ? src.banks : [],
           cards: src.cards && typeof src.cards === 'object' ? src.cards : {},
@@ -1881,7 +1900,7 @@
           gdef: Array.isArray(src.gdef) ? src.gdef : [],
           goal: Array.isArray(src.goal) ? src.goal : [],
           sav: Array.isArray(src.sav) ? src.sav : [],
-          rows: Array.isArray(src.rows) ? src.rows : [],
+          rows,
           cuts: src.cuts && typeof src.cuts === 'object' ? src.cuts : {}
         };
       }
@@ -1893,7 +1912,9 @@
       } else {
         const previousSubs = Array.isArray(stored.subs) ? stored.subs : [];
         stored = normalizeState(stored);
-        if (stored.subs.some((sub, i) => sub !== previousSubs[i])) writeJSON(STORE_KEY, stored);
+        const needsNormalization = stored.subs.some((sub, i) => sub !== previousSubs[i]) ||
+          JSON.stringify(stored.rows) !== JSON.stringify(readJSON(STORE_KEY, {}).rows);
+        if (needsNormalization) writeJSON(STORE_KEY, stored);
       }
       const state = stored;
       const saveState = () => writeJSON(STORE_KEY, state);
@@ -2127,6 +2148,7 @@
               const nextCard = { day: Number(c.dia_corte || 15), limit: Number(c.limite || 0), used: Number(c.tope || 0) };
               const prevCard = state.cards[c.nombre];
               if (!prevCard || prevCard.day !== nextCard.day || prevCard.limit !== nextCard.limit || Number(prevCard.used || 0) !== nextCard.used) {
+                if (prevCard?.balanceVersion === 1) nextCard.balanceVersion = 1;
                 state.cards[c.nombre] = nextCard;
                 changed++;
               }
@@ -2154,6 +2176,7 @@
           syncById(state.gdef, rGdef.data, (r) => ({ id: Number(r.id), type: 'meta', cat: r.cat, note: r.note || '🎯', date: r.date, amt: Number(r.amt || 0) }));
           syncById(state.goal, rGoal.data, (r) => ({ id: Number(r.id), type: r.type, cat: r.cat, note: r.note || '', date: r.date, amt: Number(r.amt) }));
           syncById(state.subs, rSubs.data, (r) => ({ id: Number(r.id), name: r.name, amt: Number(r.amt), day: Number(r.day), card: r.card, pago: r.pago || 'Crédito', start: r.start || '' }));
+          changed += migrateCardBalances();
 
           if (changed) {
             runAutoSubscriptions();
@@ -2345,12 +2368,39 @@
             ? sum + Number(row.amt || 0)
             : sum
         ), 0);
-        const recordedBalance = Number(info.used || 0);
         return {
           cycleStart,
           cycleSpent: r2(cycleSpent),
-          totalUsed: r2(recordedBalance + cycleSpent)
+          totalUsed: Math.max(0, r2(Number(info.used || 0)))
         };
+      }
+
+      function migrateCardBalances() {
+        let migrated = 0;
+        Object.entries(state.cards).forEach(([name, info]) => {
+          if (info.balanceVersion === 1) return;
+          const month = today().slice(0, 7);
+          const cutoff = chargeOn(month, info.day);
+          const cycleStart = cutoff < today() ? cutoff : chargeOn(addMonth(month, -1), info.day);
+          const cycleSpent = state.rows.reduce((sum, row) => (
+            row.type === 'gasto' &&
+            row.pago === 'Crédito' &&
+            row.acct === name &&
+            row.date > cycleStart &&
+            row.date <= today()
+              ? sum + Number(row.amt || 0)
+              : sum
+          ), 0);
+          info.used = Math.max(0, r2(Number(info.used || 0) + cycleSpent));
+          info.balanceVersion = 1;
+          putAcctOp({
+            nombre: name, tipo: 'credito', dia_corte: Number(info.day || 15),
+            limite: Number(info.limit || 0), tasa1: 0, tope: info.used, tasa2: 0
+          });
+          migrated++;
+        });
+        if (migrated) saveState();
+        return migrated;
       }
 
       function runAutoSubscriptions() {
@@ -2368,6 +2418,18 @@
             const rec = { id: uid(), type: 'gasto', cat: 'Suscripciones', note: s.name, date: d, amt: s.amt, acct: s.card, pago: pg };
             state.rows.push(rec);
             putOp('rows', rec);
+            if (pg === 'Crédito' && state.cards[s.card]) {
+              const card = state.cards[s.card];
+              card.used = r2(Number(card.used || 0) + Number(s.amt || 0));
+              card.balanceVersion = 1;
+              putAcctOp({ nombre: s.card, tipo: 'credito', dia_corte: Number(card.day || 15), limite: Number(card.limit || 0), tasa1: 0, tope: card.used, tasa2: 0 });
+            }
+            if (pg === 'Crédito' && state.cards[s.card]) {
+              const card = state.cards[s.card];
+              card.used = r2(Number(card.used || 0) + Number(s.amt || 0));
+              card.balanceVersion = 1;
+              putAcctOp({ nombre: s.card, tipo: 'credito', dia_corte: Number(card.day || 15), limite: Number(card.limit || 0), tasa1: 0, tope: card.used, tasa2: 0 });
+            }
             added++;
           });
         });
@@ -2452,7 +2514,7 @@
           el.classList.add('hidden');
           modalCloseTimers.delete(el);
           syncVirtualKeyboardLayout(false);
-        }, 150);
+        }, 180);
         modalCloseTimers.set(el, timer);
       };
       const closeAllModals = () => { MODAL_IDS.forEach((id) => $(id).classList.add('hidden')); syncVirtualKeyboardLayout(false); };
@@ -2796,6 +2858,11 @@
           const idx = list.findIndex((x) => x.id === item.id);
           if (idx < 0) return;
           const rem = list.splice(idx, 1)[0];
+          const card = item._source === 'rows' && rem.pago === 'Crédito' ? state.cards[rem.acct] : null;
+          if (card) {
+            card.used = Math.max(0, r2(Number(card.used || 0) - Number(rem.amt || 0)));
+            putAcctOp({ nombre: rem.acct, tipo: 'credito', dia_corte: Number(card.day || 15), limite: Number(card.limit || 0), tasa1: 0, tope: card.used, tasa2: 0 });
+          }
           const skipKey = `${rem.note}|${rem.date}`;
           if (item._source === 'rows' && rem.cat === 'Suscripciones' && rem.note) {
             state.skips.push(skipKey);
@@ -2805,6 +2872,10 @@
           renderAll();
           toast('Movimiento eliminado', () => {
             state[item._source].push(rem);
+            if (card) {
+              card.used = r2(Number(card.used || 0) + Number(rem.amt || 0));
+              putAcctOp({ nombre: rem.acct, tipo: 'credito', dia_corte: Number(card.day || 15), limite: Number(card.limit || 0), tasa1: 0, tope: card.used, tasa2: 0 });
+            }
             state.skips = state.skips.filter((k) => k !== skipKey);
             saveState();
             putOp(item._source, rem);
@@ -3058,6 +3129,7 @@
         const td = today(), curM = td.slice(0, 7);
         let tot = 0, mi = 0, me = 0;
         state.rows.forEach((r) => {
+          if (r.date > td) return;
           tot += r.type === 'gasto' ? -r.amt : r.amt;
           if (r.date.slice(0, 7) === curM) {
             if (r.type === 'gasto') me += r.amt;
@@ -3148,7 +3220,7 @@
         const cardCountLabel = cKeys.length === 1 ? 'tarjeta' : 'tarjetas';
         $('dashboard-wallet-meta').textContent = `${accountCount} ${accountCount === 1 ? 'cuenta' : 'cuentas'} · ${cKeys.length} ${cardCountLabel}`;
         const activeSubMonthly = state.subs.reduce((sum, sub) => sum + Number(sub.amt || 0), 0);
-        $('dashboard-subs-meta').textContent = `${state.subs.length} activas · ${fm(activeSubMonthly)}/mes`;
+        $('dashboard-subs-meta').textContent = `${state.subs.length} ${state.subs.length === 1 ? 'activa' : 'activas'} · ${fm(activeSubMonthly)}/mes`;
 
         renderAnalytics();
 
@@ -3192,7 +3264,7 @@
                 <div class="credit-pending-balance">
                   <div class="credit-metric-label">Saldo pendiente</div>
                   <div class="credit-pending-amount text-lg sm:text-xl font-bold tabular-nums mt-1">${fm(Math.max(0, totalUsed))}</div>
-                  <div class="text-[10px] text-[var(--muted-foreground)] mt-0.5">Saldo previo + gastos del periodo</div>
+                  <div class="text-[10px] text-[var(--muted-foreground)] mt-0.5">Deuda pendiente tras compras y pagos</div>
                 </div>
                 <div class="credit-cycle-balance">
                   <div class="credit-metric-label">Gastos del periodo</div>
@@ -3244,7 +3316,7 @@
         sl.scrollTop = 0;
         sl.innerHTML = '';
         const subTot = state.subs.reduce((s, q) => s + Number(q.amt || 0), 0);
-        $('subs-meta').textContent = state.subs.length ? `${state.subs.length} activas · ${fm(subTot)}/mes` : '';
+        $('subs-meta').textContent = state.subs.length ? `${state.subs.length} ${state.subs.length === 1 ? 'activa' : 'activas'} · ${fm(subTot)}/mes` : '';
         if (!state.subs.length) {
           sl.innerHTML = `<button type="button" data-open-tx="gasto-sub" class="tap-scale w-full my-1 py-5 px-4 rounded-2xl border border-dashed border-[var(--border)] hover:border-[var(--primary)] bg-[var(--content)]/45 text-center space-y-1 cursor-pointer">
             <div class="text-xs font-semibold text-[var(--primary)]">+ Añadir suscripción</div>
@@ -4108,6 +4180,7 @@
         const isSubscriptionFlow = isExp && txCtx.cat === 'Suscripciones';
         const isSubscriptionShortcut = isSubscriptionFlow && txCtx.isRecurrent;
         $('tx-cat-dd').classList.toggle('hidden', isTransfer || isCardPay || isSubscriptionShortcut);
+        $('tx-installment-wrap').classList.toggle('hidden', !(isExp && txCtx.pago === 'Crédito'));
 
         const lblMap = {
           deposito: 'Cuenta destino',
@@ -4281,6 +4354,9 @@
       $('tx-date-today').onclick = () => { $('tx-date').value = today(); syncTxDateQuickBtns(); };
       $('tx-date-yesterday').onclick = () => { $('tx-date').value = addDays(today(), -1); syncTxDateQuickBtns(); };
       $('tx-date').onchange = syncTxDateQuickBtns;
+      $('tx-installment-toggle').onchange = () => {
+        $('tx-installment-count-wrap').classList.toggle('hidden', !$('tx-installment-toggle').checked);
+      };
 
       function showTxConfirmView(summary) {
         $('tx-form-view').classList.add('hidden');
@@ -4322,6 +4398,9 @@
         const prevAmt = preserveInputs ? $('tx-amt').value : '';
         const prevNote = preserveInputs ? $('tx-note').value : '';
         const prevDate = preserveInputs && $('tx-date').value ? $('tx-date').value : today();
+        $('tx-installment-toggle').checked = false;
+        $('tx-installment-count-wrap').classList.add('hidden');
+        $('tx-installment-count').value = '3';
 
         const accts = getAccts();
         const cardNames = Object.keys(state.cards);
@@ -4474,7 +4553,18 @@
           });
         }
 
-        if (!(v > 0)) return setTxError('Ingresa un importe mayor a cero.');
+        if (!(v > 0) || !Number.isFinite(v)) return setTxError('Ingresa un importe válido mayor a cero.');
+        const installmentToggle = $('tx-installment-toggle').checked;
+        const installmentCount = installmentToggle ? parseInt($('tx-installment-count').value, 10) : 1;
+        if (installmentToggle && (t !== 'gasto' || txCtx.pago !== 'Crédito')) {
+          return setTxError('Las compras a plazos solo se pueden registrar con tarjeta de crédito.');
+        }
+        if (installmentToggle && !(installmentCount >= 2 && installmentCount <= 60)) {
+          return setTxError('El número de parcialidades debe estar entre 2 y 60.');
+        }
+        if (t === 'gasto' && txCtx.pago === 'Crédito' && !state.cards[txCtx.acct]) {
+          return setTxError('Selecciona una tarjeta de crédito registrada.');
+        }
         if (t === 'gdep') {
           if (!getAccts().includes(txCtx.acct)) return setTxError('Selecciona la cuenta desde la que abonas.');
           const available = Number(totals().by[txCtx.acct] || 0);
@@ -4507,10 +4597,15 @@
           if (!txCtx.acct || !state.cards[txCtx.acct]) return setTxError('Selecciona la tarjeta a pagar.');
           if (!txCtx.toAcct) return setTxError('Selecciona la cuenta desde la que pagas.');
           const amt = r2(v);
+          const cardInfo = state.cards[txCtx.acct];
+          const cardDebt = getCardUsage(txCtx.acct, cardInfo).totalUsed;
+          if (amt > cardDebt + 0.005) return setTxError('El pago no puede superar la deuda pendiente de la tarjeta.');
+          const accountBalance = Number(totals().by[txCtx.toAcct] || 0);
+          if (amt > accountBalance + 0.005) return setTxError('Saldo insuficiente en la cuenta seleccionada para realizar el pago.');
           const payRec = { id: uid(), type: 'retiro', cat: txCtx.toAcct, note: `Pago tarjeta ${txCtx.acct}${note ? ` · ${note}` : ''}`, date: dt, amt };
           state.sav.push(payRec);
-          const cardInfo = state.cards[txCtx.acct];
-          cardInfo.used = r2(Number(cardInfo.used || 0) - amt);
+          cardInfo.used = Math.max(0, r2(Number(cardInfo.used || 0) - amt));
+          cardInfo.balanceVersion = 1;
           if (sbClient) {
             syncQueue.push(
               { op: 'put', t: 'sav', r: payRec },
@@ -4521,12 +4616,13 @@
           const lim = Number(cardInfo.limit || 0);
           const { totalUsed } = getCardUsage(txCtx.acct, cardInfo);
           const balTxt = lim > 0 ? `Disp: ${fm(Math.max(0, r2(lim - totalUsed)))}` : `Deuda: ${fm(Math.max(0, totalUsed))}`;
+          const accountAfterPayment = Number(totals().by[txCtx.toAcct] || 0);
           return persistAndConfirmTx({
             typeLabel: 'Pago de tarjeta',
             amt,
             acctLabel: `${txCtx.toAcct} → ${txCtx.acct}`,
             conceptLabel: note || `Abono a ${txCtx.acct}`,
-            balanceLabel: balTxt
+            balanceLabel: `${balTxt} · ${txCtx.toAcct}: ${fm(accountAfterPayment)}`
           });
         }
 
@@ -4570,12 +4666,42 @@
         if (t === 'gasto') rec.pago = txCtx.pago;
 
         const targetTable = (t === 'gdep' || t === 'gret') ? 'goal' : (t === 'deposito' || t === 'retiro') ? 'sav' : 'rows';
+        const records = [];
+        if (t === 'gasto' && txCtx.pago === 'Crédito' && state.cards[txCtx.acct]) {
+          const cardInfo = state.cards[txCtx.acct];
+          const purchaseTotal = r2(v);
+          cardInfo.used = r2(Number(cardInfo.used || 0) + purchaseTotal);
+          cardInfo.balanceVersion = 1;
+          const installmentAmounts = [];
+          if (installmentCount > 1) {
+            const each = r2(purchaseTotal / installmentCount);
+            for (let i = 0; i < installmentCount - 1; i++) installmentAmounts.push(each);
+            installmentAmounts.push(r2(purchaseTotal - installmentAmounts.reduce((sum, amount) => sum + amount, 0)));
+          } else {
+            installmentAmounts.push(purchaseTotal);
+          }
+          installmentAmounts.forEach((amount, index) => {
+            const date = chargeOn(addMonth(dt.slice(0, 7), index), Number(dt.slice(8)));
+            records.push({
+              ...rec,
+              id: uid(),
+              date,
+              amt: amount,
+              note: installmentCount > 1
+                ? `${note ? `${note} · ` : ''}Parcialidad ${index + 1}/${installmentCount}`
+                : note
+            });
+          });
+          putAcctOp({ nombre: txCtx.acct, tipo: 'credito', dia_corte: Number(cardInfo.day || 15), limite: Number(cardInfo.limit || 0), tasa1: 0, tope: cardInfo.used, tasa2: 0 });
+        } else {
+          records.push(rec);
+        }
         if (goalSourceRec) state.sav.push(goalSourceRec);
-        state[targetTable].push(rec);
+        state[targetTable].push(...records);
         if (linkedGoalRec) state.goal.push(linkedGoalRec);
         if (sbClient) {
           if (goalSourceRec) syncQueue.push({ op: 'put', t: 'sav', r: goalSourceRec });
-          syncQueue.push({ op: 'put', t: targetTable, r: rec });
+          records.forEach((record) => syncQueue.push({ op: 'put', t: targetTable, r: record }));
           if (linkedGoalRec) syncQueue.push({ op: 'put', t: 'goal', r: linkedGoalRec });
           saveQueue();
         }
@@ -4686,8 +4812,7 @@
         const info = isEdit ? state.cards[editName] : { day: 15, limit: 0, used: 0 };
         const initUsed = Number(info.used || 0);
         const initLimit = Number(info.limit || 0);
-        const initCycleSpent = isEdit ? getCardUsage(editName, info).cycleSpent : 0;
-        const initAvailable = Math.max(0, r2(initLimit - initUsed - initCycleSpent));
+        const initAvailable = Math.max(0, r2(initLimit - initUsed));
         const initHasAvailable = isEdit && initLimit > 0;
         $('acct-m-title').textContent = isEdit ? `Tarjeta · ${editName}` : 'Nueva tarjeta de crédito';
         $('acct-m-fields').innerHTML = `
@@ -4743,11 +4868,8 @@
             }
             const name = isEdit ? editName : $('cm-name')?.value.trim();
             const day = parseInt($('cm-day').value, 10);
-            const cycleSpent = name && day >= 1 && day <= 31
-              ? getCardUsage(name, { day, used: 0 }).cycleSpent
-              : 0;
-            const baseUsed = Math.max(0, r2(limVal - availableVal - cycleSpent));
-            const estimatedAvailable = Math.max(0, r2(limVal - baseUsed - cycleSpent));
+            const baseUsed = Math.max(0, r2(limVal - availableVal));
+            const estimatedAvailable = Math.max(0, r2(limVal - baseUsed));
             prevEl.textContent = `Disponible estimado: ${fmt(estimatedAvailable)}`;
           } else {
             prevEl.textContent = 'Indica el límite para calcular el saldo disponible.';
@@ -4779,11 +4901,10 @@
           if (hasAvailable && cleanLim === 0) return toast('Indica primero el límite de crédito');
           if (hasAvailable && !Number.isFinite(availableVal)) return toast('Indica el saldo disponible');
           if (hasAvailable && (availableVal < 0 || availableVal > cleanLim)) return toast('El saldo disponible debe estar entre $0 y el límite');
-          const cycleSpent = getCardUsage(nm, { day: dy, used: 0 }).cycleSpent;
           const cleanUsed = cleanLim > 0
-            ? Math.max(0, r2(cleanLim - availableVal - cycleSpent))
+            ? Math.max(0, r2(cleanLim - availableVal))
             : (isEdit ? Number(info.used || 0) : 0);
-          state.cards[nm] = { day: dy, limit: cleanLim, used: cleanUsed };
+          state.cards[nm] = { day: dy, limit: cleanLim, used: cleanUsed, balanceVersion: 1 };
           saveState();
           putAcctOp({ nombre: nm, tipo: 'credito', dia_corte: dy, limite: cleanLim, tasa1: 0, tope: cleanUsed, tasa2: 0 });
           closeModal('acct-modal');
@@ -5265,13 +5386,14 @@
           cell.className = `subs-calendar-day${date === today() ? ' is-today' : ''}${due.length ? ' has-charge' : ''}`;
           cell.setAttribute('role', 'gridcell');
           cell.setAttribute('aria-label', due.length ? `${fmtDate(date)}: ${due.length} cobro(s), ${fmt(total)}` : fmtDate(date));
-          cell.innerHTML = `<span class="subs-calendar-date">${day}</span>${due.length ? `<span class="subs-calendar-count">${due.length} cobro${due.length === 1 ? '' : 's'}</span><span class="subs-calendar-amount">${fm(total)}</span>` : ''}`;
+          cell.innerHTML = `<span class="subs-calendar-date">${day}</span>${due.length ? `<span class="subs-calendar-count"><span class="subs-calendar-count-full">${due.length} cobro${due.length === 1 ? '' : 's'}</span><span class="subs-calendar-count-compact" aria-hidden="true">${due.length}x</span></span><span class="subs-calendar-amount">${fm(total)}</span>` : ''}`;
           calendar.appendChild(cell);
         }
       }
 
       applyTheme(themeMode);
       mountFeatureViews();
+      migrateCardBalances();
       runAutoSubscriptions();
       switchView('balance');
       bootSupabaseSession();

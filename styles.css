@@ -1538,8 +1538,6 @@ button:disabled,
     box-shadow: 0 10px 24px -8px color-mix(in srgb, var(--primary) 72%, transparent);
   }
 
-  #quick-add-btn { display: none !important; }
-
   #scroll-top-btn {
     bottom: calc(9.5rem + env(safe-area-inset-bottom, 0px));
   }

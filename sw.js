@@ -1,8 +1,8 @@
-const CACHE_NAME = 'mis-finanzas-v27';
+const CACHE_NAME = 'mis-finanzas-v28';
 const ASSETS = [
   './',
   './index.html',
-  './styles.css?v=27',
+  './styles.css?v=28',
   './manifest.json',
   './icon-192.png',
   './icon-512.png',

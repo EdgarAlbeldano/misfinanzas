@@ -26,7 +26,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <link rel="stylesheet" href="styles.css?v=27" />
+  <link rel="stylesheet" href="styles.css?v=28" />
 </head>
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased p-0 m-0 min-h-screen transition-colors duration-200">
 
@@ -4558,28 +4558,33 @@
         const currentOrder = options.map((o) => o.value);
 
         const addBox = document.createElement('div');
-        addBox.className = 'pb-1.5 border-b border-[var(--border)]';
+        addBox.className = 'pb-2 border-b border-[var(--border)]';
+        const quickEmojis = ['✨', '🐶', '☕', '✈️', '🏋️', '🎵', '📚', '💡', '🍕', '🛠️', '🏥', '🎓'];
+        let pickedEmoji = '✨';
         addBox.innerHTML = `
           <button type="button" class="cat-add-tog w-full px-3 py-2.5 rounded-xl text-xs font-semibold text-[var(--primary)] bg-[var(--primary)]/8 hover:bg-[var(--primary)]/14 border border-[var(--primary)]/20 flex items-center justify-center gap-1.5 cursor-pointer">+ Nueva categoría personalizada</button>
-          <div class="cat-add-form hidden p-2.5 space-y-2.5 rounded-xl bg-[var(--content)] border border-[var(--border)]">
+          <div class="cat-add-form hidden p-3 space-y-3 rounded-xl bg-[var(--content)] border border-[var(--border)]">
             <div class="flex items-center justify-between gap-2">
-              <span class="text-[11px] font-semibold text-[var(--muted-foreground)]">Nueva categoría</span>
-              <button type="button" class="cat-add-cancel text-[11px] font-semibold text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer">Cancelar</button>
+              <span class="text-xs font-semibold text-[var(--foreground)]">Nueva categoría</span>
+              <span class="cat-preview-em text-base leading-none">${pickedEmoji}</span>
             </div>
-            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
-              ${['✨', '🐶', '☕', '✈️', '🏋️', '🎵', '📚', '💡', '🍕', '🛠️'].map((em) => `<button type="button" data-pick-em="${em}" class="w-8 h-8 rounded-lg bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] text-base grid place-items-center flex-none cursor-pointer">${em}</button>`).join('')}
+            <input type="text" class="cat-new-name input-field w-full h-10 px-3 text-sm" maxlength="24" placeholder="Ej. Mascotas, Café, Gimnasio..." aria-label="Nombre de categoría personalizada" />
+            <div class="space-y-1.5">
+              <div class="text-[11px] font-medium text-[var(--muted-foreground)]">Elige un emoji</div>
+              <div class="grid grid-cols-6 gap-1.5">
+                ${quickEmojis.map((em, idx) => `<button type="button" data-pick-em="${em}" class="h-9 rounded-xl bg-[var(--card)] border text-base grid place-items-center cursor-pointer transition-all ${idx === 0 ? 'border-[var(--primary)] ring-2 ring-[var(--ring)]' : 'border-[var(--border)] hover:border-[var(--primary)]/50'}">${em}</button>`).join('')}
+              </div>
             </div>
-            <div class="flex items-center gap-1.5">
-              <input type="text" class="cat-new-ico input-field w-11 h-10 px-1 text-center text-base flex-none" maxlength="4" value="🏷️" aria-label="Emoji de categoría" />
-              <input type="text" class="cat-new-name input-field flex-1 min-w-0 h-10 px-2.5 text-xs" maxlength="24" placeholder="Nombre (ej. Mascotas)" aria-label="Nombre de categoría personalizada" />
-              <button type="button" class="cat-new-save btn-primary h-10 px-3.5 text-xs flex-none">Guardar</button>
+            <div class="flex items-center gap-2 pt-0.5">
+              <button type="button" class="cat-add-cancel btn-secondary h-10 px-3.5 text-xs flex-none">Cancelar</button>
+              <button type="button" class="cat-new-save btn-primary h-10 px-3.5 text-xs flex-1">Guardar categoría</button>
             </div>
           </div>
         `;
         addBox.onclick = (e) => e.stopPropagation();
         const togBtn = addBox.querySelector('.cat-add-tog');
         const formEl = addBox.querySelector('.cat-add-form');
-        const icoIn = addBox.querySelector('.cat-new-ico');
+        const previewEm = addBox.querySelector('.cat-preview-em');
         const nameIn = addBox.querySelector('.cat-new-name');
         togBtn.onclick = (e) => {
           e.stopPropagation();
@@ -4595,7 +4600,12 @@
         addBox.querySelectorAll('[data-pick-em]').forEach((eb) => {
           eb.onclick = (e) => {
             e.stopPropagation();
-            icoIn.value = eb.getAttribute('data-pick-em');
+            pickedEmoji = eb.getAttribute('data-pick-em');
+            previewEm.textContent = pickedEmoji;
+            addBox.querySelectorAll('[data-pick-em]').forEach((b) => {
+              const active = b === eb;
+              b.className = `h-9 rounded-xl bg-[var(--card)] border text-base grid place-items-center cursor-pointer transition-all ${active ? 'border-[var(--primary)] ring-2 ring-[var(--ring)]' : 'border-[var(--border)] hover:border-[var(--primary)]/50'}`;
+            });
           };
         });
         const saveNewCat = () => {
@@ -4603,9 +4613,8 @@
           if (!clean) return toast('Escribe un nombre para la categoría');
           const allExisting = catsFor(typeKey);
           if (allExisting.some((x) => normStr(x) === normStr(clean))) return toast('Esa categoría ya existe');
-          const emoji = icoIn.value.trim() || '🏷️';
           const p = getCatPrefs();
-          p[typeKey].custom.push({ name: clean, icon: emoji });
+          p[typeKey].custom.push({ name: clean, icon: pickedEmoji || '🏷️' });
           p[typeKey].order = [clean, ...(p[typeKey].order.length ? p[typeKey].order : currentOrder)];
           saveCatPrefs(p);
           txCtx.cat = clean;

@@ -26,7 +26,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <link rel="stylesheet" href="styles.css?v=25" />
+  <link rel="stylesheet" href="styles.css?v=27" />
 </head>
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased p-0 m-0 min-h-screen transition-colors duration-200">
 
@@ -902,23 +902,23 @@
     <!-- MOBILE BOTTOM BAR -->
     <nav class="mobile-bottom-nav lg:hidden fixed bottom-0 inset-x-0 z-30 bg-[var(--card)]/95 backdrop-blur-md border-t border-[var(--border)] px-1 pt-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] grid grid-cols-5 gap-0.5" aria-label="Navegación móvil">
       <button type="button" data-view="balance" class="mob-tab tap-scale min-h-[50px] flex flex-col items-center justify-center gap-0.5 py-1 rounded-xl text-xs cursor-pointer">
-        <span class="text-lg leading-none" aria-hidden="true">🏠</span>
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
         <span>Inicio</span>
       </button>
       <button type="button" data-view="cartera" class="mob-tab tap-scale min-h-[50px] flex flex-col items-center justify-center gap-0.5 py-1 rounded-xl text-xs cursor-pointer">
-        <span class="text-lg leading-none" aria-hidden="true">💳</span>
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M16 15h2"/></svg>
         <span>Cartera</span>
       </button>
       <button type="button" data-view="historial" aria-label="Movimientos" class="mob-tab tap-scale min-h-[50px] flex flex-col items-center justify-center gap-0.5 py-1 rounded-xl text-xs cursor-pointer">
-        <span class="text-lg leading-none" aria-hidden="true">🔎</span>
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
         <span>Movim.</span>
       </button>
       <button type="button" data-view="suscripciones" aria-label="Suscripciones" class="mob-tab tap-scale min-h-[50px] flex flex-col items-center justify-center gap-0.5 py-1 rounded-xl text-xs cursor-pointer">
-        <span class="text-lg leading-none" aria-hidden="true">🔄</span>
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.5 9A7 7 0 0 1 18 7l2 5M4 12l2 5a7 7 0 0 0 12.5-2"/></svg>
         <span>Suscrip.</span>
       </button>
       <button type="button" data-view="analisis" class="mob-tab tap-scale min-h-[50px] flex flex-col items-center justify-center gap-0.5 py-1 rounded-xl text-xs cursor-pointer">
-        <span class="text-lg leading-none" aria-hidden="true">📊</span>
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-5 5"/></svg>
         <span>Análisis</span>
       </button>
     </nav>
@@ -1001,7 +1001,7 @@
                 <svg id="tx-cat-chev" class="w-4 h-4 text-[var(--muted-foreground)] flex-none transition-transform duration-150" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
               </span>
             </button>
-            <div id="tx-cat-menu" class="hidden p-2 border-t border-[var(--border)]/60 max-h-56 overflow-y-auto space-y-1 bg-[var(--card)]/55"></div>
+            <div id="tx-cat-menu" class="hidden p-2 border-t border-[var(--border)]/60 space-y-1.5 bg-[var(--card)]/55"></div>
           </div>
 
           <div id="tx-goal-wrap" class="tx-dd-group hidden">
@@ -4009,7 +4009,24 @@
         const catSel = $('f-quick-cat');
         const catWrap = $('f-quick-cat-wrap');
         const isSavScope = ['sav', 'sav_dep', 'sav_ret'].includes(fState.scope);
-        const catSet = Array.from(new Set(scopeItems.filter((i) => fState.scope === 'goal' || i._source === 'rows').map((i) => i.cat).filter(Boolean)));
+        const catPrefs = getCatPrefs();
+        const customFilterCats = fState.scope === 'gasto'
+          ? catPrefs.gasto.custom.map((c) => c.name)
+          : fState.scope === 'ingreso'
+            ? catPrefs.ingreso.custom.map((c) => c.name)
+            : fState.scope === 'all'
+              ? [...catPrefs.gasto.custom.map((c) => c.name), ...catPrefs.ingreso.custom.map((c) => c.name)]
+              : [];
+        const rawCats = [
+          ...scopeItems.filter((i) => fState.scope === 'goal' || i._source === 'rows').map((i) => i.cat),
+          ...(fState.scope === 'goal' ? [] : customFilterCats)
+        ].filter(Boolean);
+        const catSet = [];
+        const catSeen = new Set();
+        rawCats.forEach((c) => {
+          const k = normStr(c);
+          if (!catSeen.has(k)) { catSeen.add(k); catSet.push(c); }
+        });
         if (catSet.length && !isSavScope && fState.scope !== 'sub') {
           catWrap.classList.remove('hidden');
           catWrap.removeAttribute('aria-hidden');
@@ -4540,74 +4557,26 @@
         const customSet = new Set(prefs[typeKey].custom.map((c) => normStr(c.name)));
         const currentOrder = options.map((o) => o.value);
 
-        const moveCat = (idx, dir) => {
-          const nextIdx = idx + dir;
-          if (nextIdx < 0 || nextIdx >= currentOrder.length) return;
-          const updated = currentOrder.slice();
-          const [moved] = updated.splice(idx, 1);
-          updated.splice(nextIdx, 0, moved);
-          const p = getCatPrefs();
-          p[typeKey].order = updated;
-          saveCatPrefs(p);
-          renderEditableCategoryDropdown(menuEl, typeKey, updated.map((val) => ({ value: val, label: val, iconHtml: categoryIconHtml(val, 22) })), txCtx.cat);
-        };
-
-        options.forEach((opt, idx) => {
-          const on = opt.value === selectedVal;
-          const isCustom = customSet.has(normStr(opt.value));
-          const row = document.createElement('div');
-          row.className = `flex items-center gap-1 rounded-xl px-1.5 py-0.5 transition-colors ${on ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'hover:bg-[var(--content)] text-[var(--foreground)]'}`;
-          row.innerHTML = `
-            <button type="button" class="cat-pick flex-1 min-w-0 px-2 py-2 min-h-[42px] sm:min-h-[36px] flex items-center gap-2 text-left text-sm sm:text-xs cursor-pointer ${on ? 'font-semibold' : ''}">
-              ${dropdownOptionIconHtml(opt, 24)}
-              <span class="truncate">${esc(opt.label)}</span>
-              ${on ? '<span class="ml-auto text-xs">✓</span>' : ''}
-            </button>
-            <div class="flex items-center gap-0.5 flex-none">
-              <button type="button" class="cat-up w-7 h-7 rounded-lg grid place-items-center text-xs cursor-pointer ${idx === 0 ? 'opacity-25 pointer-events-none' : (on ? 'hover:bg-white/15' : 'text-[var(--muted-foreground)] hover:bg-[var(--card)]')}" title="Subir" aria-label="Subir ${esc(opt.label)}">↑</button>
-              <button type="button" class="cat-dn w-7 h-7 rounded-lg grid place-items-center text-xs cursor-pointer ${idx === options.length - 1 ? 'opacity-25 pointer-events-none' : (on ? 'hover:bg-white/15' : 'text-[var(--muted-foreground)] hover:bg-[var(--card)]')}" title="Bajar" aria-label="Bajar ${esc(opt.label)}">↓</button>
-              ${isCustom ? `<button type="button" class="cat-del w-7 h-7 rounded-lg grid place-items-center text-xs cursor-pointer ${on ? 'hover:bg-white/15' : 'text-[var(--muted-foreground)] hover:text-[var(--error)] hover:bg-[var(--card)]'}" title="Eliminar categoría" aria-label="Eliminar ${esc(opt.label)}">×</button>` : ''}
-            </div>
-          `;
-          row.querySelector('.cat-pick').onclick = () => {
-            txCtx.openDd = null;
-            txCtx.cat = opt.value;
-            renderTxDropdowns();
-          };
-          row.querySelector('.cat-up').onclick = (e) => { e.stopPropagation(); moveCat(idx, -1); };
-          row.querySelector('.cat-dn').onclick = (e) => { e.stopPropagation(); moveCat(idx, 1); };
-          const delBtn = row.querySelector('.cat-del');
-          if (delBtn) {
-            delBtn.onclick = (e) => {
-              e.stopPropagation();
-              const p = getCatPrefs();
-              p[typeKey].custom = p[typeKey].custom.filter((c) => normStr(c.name) !== normStr(opt.value));
-              p[typeKey].order = p[typeKey].order.filter((n) => normStr(n) !== normStr(opt.value));
-              saveCatPrefs(p);
-              if (normStr(txCtx.cat) === normStr(opt.value)) txCtx.cat = '';
-              renderTxDropdowns();
-              txCtx.openDd = 'cat';
-              $('tx-cat-menu').classList.remove('hidden');
-            };
-          }
-          menuEl.appendChild(row);
-        });
-
         const addBox = document.createElement('div');
-        addBox.className = 'mt-1.5 pt-1.5 border-t border-[var(--border)]';
+        addBox.className = 'pb-1.5 border-b border-[var(--border)]';
         addBox.innerHTML = `
-          <button type="button" class="cat-add-tog w-full px-3 py-2 rounded-xl text-xs font-semibold text-[var(--primary)] hover:bg-[var(--content)] flex items-center justify-center gap-1.5 cursor-pointer">+ Nueva categoría personalizada</button>
-          <div class="cat-add-form hidden p-2 space-y-2 rounded-xl bg-[var(--content)]/65 border border-[var(--border)]">
-            <div class="flex items-center gap-1 overflow-x-auto no-scrollbar pb-0.5">
-              ${['✨', '🐶', '☕', '✈️', '🏋️', '🎵', '📚', '💡', '🍕', '🛠️'].map((em) => `<button type="button" data-pick-em="${em}" class="w-7 h-7 rounded-lg bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] text-sm grid place-items-center flex-none cursor-pointer">${em}</button>`).join('')}
+          <button type="button" class="cat-add-tog w-full px-3 py-2.5 rounded-xl text-xs font-semibold text-[var(--primary)] bg-[var(--primary)]/8 hover:bg-[var(--primary)]/14 border border-[var(--primary)]/20 flex items-center justify-center gap-1.5 cursor-pointer">+ Nueva categoría personalizada</button>
+          <div class="cat-add-form hidden p-2.5 space-y-2.5 rounded-xl bg-[var(--content)] border border-[var(--border)]">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] font-semibold text-[var(--muted-foreground)]">Nueva categoría</span>
+              <button type="button" class="cat-add-cancel text-[11px] font-semibold text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer">Cancelar</button>
+            </div>
+            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+              ${['✨', '🐶', '☕', '✈️', '🏋️', '🎵', '📚', '💡', '🍕', '🛠️'].map((em) => `<button type="button" data-pick-em="${em}" class="w-8 h-8 rounded-lg bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] text-base grid place-items-center flex-none cursor-pointer">${em}</button>`).join('')}
             </div>
             <div class="flex items-center gap-1.5">
-              <input type="text" class="cat-new-ico input-field w-11 h-9 px-1 text-center text-base flex-none" maxlength="4" value="🏷️" aria-label="Emoji de categoría" />
-              <input type="text" class="cat-new-name input-field flex-1 min-w-0 h-9 px-2.5 text-xs" maxlength="24" placeholder="Nombre (ej. Mascotas)" aria-label="Nombre de categoría personalizada" />
-              <button type="button" class="cat-new-save btn-primary h-9 px-3 text-xs flex-none">Guardar</button>
+              <input type="text" class="cat-new-ico input-field w-11 h-10 px-1 text-center text-base flex-none" maxlength="4" value="🏷️" aria-label="Emoji de categoría" />
+              <input type="text" class="cat-new-name input-field flex-1 min-w-0 h-10 px-2.5 text-xs" maxlength="24" placeholder="Nombre (ej. Mascotas)" aria-label="Nombre de categoría personalizada" />
+              <button type="button" class="cat-new-save btn-primary h-10 px-3.5 text-xs flex-none">Guardar</button>
             </div>
           </div>
         `;
+        addBox.onclick = (e) => e.stopPropagation();
         const togBtn = addBox.querySelector('.cat-add-tog');
         const formEl = addBox.querySelector('.cat-add-form');
         const icoIn = addBox.querySelector('.cat-new-ico');
@@ -4616,7 +4585,12 @@
           e.stopPropagation();
           togBtn.classList.add('hidden');
           formEl.classList.remove('hidden');
-          nameIn.focus();
+          setTimeout(() => nameIn.focus(), 20);
+        };
+        addBox.querySelector('.cat-add-cancel').onclick = (e) => {
+          e.stopPropagation();
+          formEl.classList.add('hidden');
+          togBtn.classList.remove('hidden');
         };
         addBox.querySelectorAll('[data-pick-em]').forEach((eb) => {
           eb.onclick = (e) => {
@@ -4642,6 +4616,69 @@
         addBox.querySelector('.cat-new-save').onclick = (e) => { e.stopPropagation(); saveNewCat(); };
         nameIn.onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); saveNewCat(); } };
         menuEl.appendChild(addBox);
+
+        const listBox = document.createElement('div');
+        listBox.className = 'max-h-56 overflow-y-auto overscroll-contain space-y-1 pr-0.5';
+        menuEl.appendChild(listBox);
+
+        const moveCat = (idx, dir) => {
+          const nextIdx = idx + dir;
+          if (nextIdx < 0 || nextIdx >= currentOrder.length) return;
+          const updated = currentOrder.slice();
+          const [moved] = updated.splice(idx, 1);
+          updated.splice(nextIdx, 0, moved);
+          const p = getCatPrefs();
+          p[typeKey].order = updated;
+          saveCatPrefs(p);
+          renderEditableCategoryDropdown(menuEl, typeKey, updated.map((val) => ({ value: val, label: val, iconHtml: categoryIconHtml(val, 22) })), txCtx.cat);
+        };
+
+        options.forEach((opt, idx) => {
+          const on = opt.value === selectedVal;
+          const isCustom = customSet.has(normStr(opt.value));
+          const row = document.createElement('div');
+          row.className = `flex items-center gap-1.5 rounded-xl px-1.5 py-1 transition-colors ${on ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'hover:bg-[var(--content)] text-[var(--foreground)]'}`;
+          row.innerHTML = `
+            <button type="button" class="cat-pick flex-1 min-w-0 px-2 py-2 min-h-[42px] sm:min-h-[38px] flex items-center gap-2 text-left text-sm sm:text-xs cursor-pointer ${on ? 'font-semibold' : ''}">
+              ${dropdownOptionIconHtml(opt, 24)}
+              <span class="truncate">${esc(opt.label)}</span>
+              ${on ? '<span class="ml-auto text-xs">✓</span>' : ''}
+            </button>
+            <div class="flex items-center gap-1 flex-none">
+              <button type="button" class="cat-up w-9 h-9 rounded-xl border grid place-items-center cursor-pointer transition-colors ${idx === 0 ? 'opacity-25 pointer-events-none border-transparent' : (on ? 'border-white/25 bg-white/10 hover:bg-white/20 text-white' : 'border-[var(--border)] bg-[var(--content)] hover:border-[var(--primary)] text-[var(--foreground)]')}" title="Subir categoría" aria-label="Subir ${esc(opt.label)}">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m18 15-6-6-6 6"/></svg>
+              </button>
+              <button type="button" class="cat-dn w-9 h-9 rounded-xl border grid place-items-center cursor-pointer transition-colors ${idx === options.length - 1 ? 'opacity-25 pointer-events-none border-transparent' : (on ? 'border-white/25 bg-white/10 hover:bg-white/20 text-white' : 'border-[var(--border)] bg-[var(--content)] hover:border-[var(--primary)] text-[var(--foreground)]')}" title="Bajar categoría" aria-label="Bajar ${esc(opt.label)}">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+              </button>
+              ${isCustom ? `<button type="button" class="cat-del w-9 h-9 rounded-xl border grid place-items-center text-sm font-bold cursor-pointer transition-colors ${on ? 'border-white/25 bg-white/10 hover:bg-white/20 text-white' : 'border-[var(--border)] bg-[var(--content)] text-[var(--error)] hover:border-[var(--error)]'}" title="Eliminar categoría" aria-label="Eliminar ${esc(opt.label)}">🗑️</button>` : ''}
+            </div>
+          `;
+          row.querySelector('.cat-pick').onclick = () => {
+            txCtx.openDd = null;
+            txCtx.cat = opt.value;
+            renderTxDropdowns();
+          };
+          row.querySelector('.cat-up').onclick = (e) => { e.stopPropagation(); moveCat(idx, -1); };
+          row.querySelector('.cat-dn').onclick = (e) => { e.stopPropagation(); moveCat(idx, 1); };
+          const delBtn = row.querySelector('.cat-del');
+          if (delBtn) {
+            delBtn.onclick = (e) => {
+              e.stopPropagation();
+              if (!confirm(`¿Seguro que quieres eliminar la categoría personalizada "${opt.label}"?`)) return;
+              const p = getCatPrefs();
+              p[typeKey].custom = p[typeKey].custom.filter((c) => normStr(c.name) !== normStr(opt.value));
+              p[typeKey].order = p[typeKey].order.filter((n) => normStr(n) !== normStr(opt.value));
+              saveCatPrefs(p);
+              if (normStr(txCtx.cat) === normStr(opt.value)) txCtx.cat = '';
+              renderTxDropdowns();
+              txCtx.openDd = 'cat';
+              $('tx-cat-menu').classList.remove('hidden');
+              toast(`Categoría "${opt.label}" eliminada`);
+            };
+          }
+          listBox.appendChild(row);
+        });
       }
 
       function renderDropdownOptions(menuEl, options, selectedVal, onPick) {
@@ -4854,13 +4891,14 @@
 
         // 3. Cuenta o Tarjeta principal
         const isGoalDeposit = t === 'gdep';
-        const showA = (two && !(isExp && txCtx.pago === 'Efectivo')) || isTransfer || isCardPay || isGoalDeposit;
+        const isGoalWithdraw = t === 'gret';
+        const showA = (two && !(isExp && txCtx.pago === 'Efectivo')) || isTransfer || isCardPay || isGoalDeposit || isGoalWithdraw;
         $('tx-acct-wrap').classList.toggle('hidden', !showA);
         if (showA) {
           const isCred = (isExp && txCtx.pago === 'Crédito') || isCardPay;
-          $('tx-acct-lbl').textContent = isGoalDeposit ? 'Cuenta de origen' : isCardPay ? 'Tarjeta a pagar' : isTransfer ? 'Cuenta origen' : t === 'ingreso' ? 'Cuenta destino' : isCred ? 'Tarjeta' : 'Cuenta';
-          const avail = isGoalDeposit ? accts : isCardPay ? cardNames : isTransfer ? accts : !isExp ? accts : isCred ? cardNames : state.banks;
-          if (!avail.includes(txCtx.acct)) txCtx.acct = isGoalDeposit ? '' : avail[0] || '';
+          $('tx-acct-lbl').textContent = isGoalWithdraw ? 'Cuenta destino (opcional)' : isGoalDeposit ? 'Cuenta de origen' : isCardPay ? 'Tarjeta a pagar' : isTransfer ? 'Cuenta origen' : t === 'ingreso' ? 'Cuenta destino' : isCred ? 'Tarjeta' : 'Cuenta';
+          const avail = (isGoalDeposit || isGoalWithdraw) ? accts : isCardPay ? cardNames : isTransfer ? accts : !isExp ? accts : isCred ? cardNames : state.banks;
+          if (!avail.includes(txCtx.acct)) txCtx.acct = (isGoalDeposit || isGoalWithdraw) ? '' : avail[0] || '';
 
           const acctOpts = avail.map((a) => {
             if (isCred) {
@@ -4873,6 +4911,9 @@
             }
             return { value: a, label: a, brandName: a, ico: a === 'Efectivo' ? '💵' : '🏦', sub: fm(balMap[a] || 0) };
           });
+          if (isGoalWithdraw) {
+            acctOpts.unshift({ value: '', label: 'Solo retirar de meta', ico: '🎯', sub: 'Sin abonar a cuenta' });
+          }
 
           const curAcctOpt = acctOpts.find((o) => o.value === txCtx.acct);
           $('tx-acct-val').innerHTML = curAcctOpt ? selectedDropdownValueHtml(curAcctOpt, 24, true) : esc(isCardPay ? 'Sin tarjetas registradas' : isGoalDeposit ? 'Selecciona cuenta de origen' : 'Seleccionar');
@@ -5004,7 +5045,7 @@
           cat: isSubShortcut ? 'Suscripciones' : (pre || catsFor(t)[0] || ''),
           goal: '',
           pago: isSubShortcut && hasCards ? 'Crédito' : 'Débito',
-          acct: t === 'gdep' ? ''
+          acct: (t === 'gdep' || t === 'gret') ? ''
             : t === 'pago_tc' && cardNames.includes(pre)
             ? pre
             : ((isSubShortcut && hasCards) || t === 'pago_tc' ? (cardNames[0] || '') : (state.banks[0] || 'Efectivo')),
@@ -5252,7 +5293,9 @@
         const rec = { id: uid(), type: mType, cat: txCtx.cat, note: goalNote, date: dt, amt: r2(v) };
         const goalSourceRec = t === 'gdep'
           ? { id: uid(), type: 'retiro', cat: txCtx.acct, note: `Abono a meta: ${txCtx.cat}${note ? ` · ${note}` : ''}`, date: dt, amt: r2(v) }
-          : null;
+          : (t === 'gret' && txCtx.acct)
+            ? { id: uid(), type: 'deposito', cat: txCtx.acct, note: `Retiro de meta: ${txCtx.cat}${note ? ` · ${note}` : ''}`, date: dt, amt: r2(v) }
+            : null;
         const linkedGoalRec = isGoalLink
           ? { id: uid(), type: t === 'ingreso' ? 'deposito' : 'retiro', cat: txCtx.goal, note, date: dt, amt: r2(v) }
           : null;
@@ -5318,7 +5361,7 @@
         } else if (t === 'gdep') {
           balanceLabel = `${txCtx.acct}: ${fm(totals().by[txCtx.acct] || 0)}`;
         } else if (t === 'gret') {
-          balanceLabel = fm(goalBal(txCtx.cat));
+          balanceLabel = txCtx.acct ? `${fm(goalBal(txCtx.cat))} · ${txCtx.acct}: ${fm(totals().by[txCtx.acct] || 0)}` : fm(goalBal(txCtx.cat));
         } else if (totals().by[acctName] !== undefined) {
           balanceLabel = fm(totals().by[acctName]);
         }
@@ -5326,7 +5369,7 @@
         return persistAndConfirmTx({
           typeLabel: typeLabels[t] || 'Operación registrada',
           amt: rec.amt,
-          acctLabel: t === 'gdep' ? `${txCtx.acct} → ${txCtx.cat}` : t === 'gasto' ? `${acctName} (${rec.pago})` : acctName,
+          acctLabel: t === 'gdep' ? `${txCtx.acct} → ${txCtx.cat}` : (t === 'gret' && txCtx.acct) ? `${txCtx.cat} → ${txCtx.acct}` : t === 'gasto' ? `${acctName} (${rec.pago})` : acctName,
           conceptLabel: note || txCtx.cat,
           balanceLabel
         });

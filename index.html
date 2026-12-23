@@ -26,7 +26,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css?v=24" />
 </head>
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased p-0 m-0 min-h-screen transition-colors duration-200">
 
@@ -663,6 +663,8 @@
         </section>
 
         <section id="view-analisis" class="view-section hidden space-y-5 sm:space-y-6 animate-view">
+          <div id="analysis-health-card" class="surface-hero card-enter p-5 sm:p-6" style="--stagger:0;"></div>
+          <div id="analysis-advisor-card" class="surface-card card-enter p-5 sm:p-6 space-y-4" style="--stagger:1;"></div>
           <div id="analysis-chart-content"></div>
         </section>
 
@@ -752,32 +754,38 @@
 
         <!-- VIEW 3: MOVIMIENTOS -->
         <section id="view-historial" class="view-section hidden space-y-4 animate-view">
-          <div class="surface-card p-4 sm:p-5 space-y-3">
-            <!-- Buscador + Botón de Icono de Filtro -->
+          <div class="surface-card p-3 sm:p-4 space-y-2.5">
+            <!-- Buscador + Botón de Filtro -->
             <div class="flex items-center gap-2">
               <div class="relative flex-1 min-w-0">
-                <input id="f-search" type="text" placeholder="Buscar movimiento, nota, cuenta..." class="input-field h-12 sm:h-10 pl-10 pr-10 text-sm sm:text-xs" />
-                <svg class="w-4 h-4 text-[var(--muted-foreground)] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-                <button id="f-clear" type="button" aria-label="Limpiar búsqueda" class="hidden absolute right-1.5 top-1/2 -translate-y-1/2 w-9 h-9 rounded-lg grid place-items-center text-lg text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer">×</button>
+                <input id="f-search" type="text" placeholder="Buscar movimiento, nota, cuenta..." class="input-field h-10 pl-9 pr-9 text-sm sm:text-xs" />
+                <svg class="w-4 h-4 text-[var(--muted-foreground)] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                <button id="f-clear" type="button" aria-label="Limpiar búsqueda" class="hidden absolute right-1 top-1/2 -translate-y-1/2 w-8 h-8 rounded-lg grid place-items-center text-lg text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer">×</button>
               </div>
-              <button id="f-toggle" type="button" aria-expanded="false" aria-controls="f-drawer" title="Filtrar movimientos" class="filter-toggle tap-scale h-12 sm:h-10 px-3.5 rounded-xl text-sm sm:text-xs font-semibold inline-flex items-center gap-2 cursor-pointer flex-none">
-                <svg class="w-4 h-4 flex-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+              <button id="f-toggle" type="button" aria-expanded="false" aria-controls="f-drawer" title="Más filtros" class="filter-toggle tap-scale h-10 px-3 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer flex-none">
+                <svg class="w-3.5 h-3.5 flex-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
                 <span>Filtros</span>
-                <span id="f-badge" class="filter-toggle-badge hidden min-w-[20px] h-5 px-1.5 rounded-full text-[11px] font-bold grid place-items-center leading-none">0</span>
+                <span id="f-badge" class="filter-toggle-badge hidden min-w-[18px] h-[18px] px-1 rounded-full text-[10px] font-bold grid place-items-center leading-none">0</span>
               </button>
             </div>
 
-            <div id="f-drawer" class="hidden pt-1 animate-view">
-              <div class="filter-panel">
-                <div class="filter-panel-heading">
-                  <div>
-                    <h2>Refina tus movimientos</h2>
-                    <p>Combina los filtros para encontrar una operación</p>
-                  </div>
-                </div>
+            <!-- Accesos rápidos en 1 toque -->
+            <div id="f-quick-pills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5" role="group" aria-label="Filtros rápidos">
+              <button type="button" data-qscope="all" class="filter-qpill tap-scale">Todos</button>
+              <button type="button" data-qscope="gasto" class="filter-qpill tap-scale">Gastos</button>
+              <button type="button" data-qscope="ingreso" class="filter-qpill tap-scale">Ingresos</button>
+              <button type="button" data-qscope="sav" class="filter-qpill tap-scale">Ahorros</button>
+              <button type="button" data-qscope="sub" class="filter-qpill tap-scale">Suscrip.</button>
+              <span class="w-px h-4 bg-[var(--border)] flex-none mx-0.5" aria-hidden="true"></span>
+              <button type="button" data-qperiod="today" class="filter-qpill tap-scale">Hoy</button>
+              <button type="button" data-qperiod="7d" class="filter-qpill tap-scale">7 días</button>
+              <button type="button" data-qperiod="this_month" class="filter-qpill tap-scale">Este mes</button>
+            </div>
 
-                <div class="filter-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                  <div class="filter-field flex flex-col gap-1.5">
+            <div id="f-drawer" class="hidden animate-view">
+              <div class="filter-panel">
+                <div class="filter-grid grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2">
+                  <div class="filter-field flex flex-col gap-1">
                     <label for="f-scope-sel" class="filter-field-label">Tipo</label>
                     <div class="filter-select-wrap">
                       <select id="f-scope-sel" aria-label="Filtrar por tipo de movimiento" class="filter-select w-full"></select>
@@ -785,7 +793,7 @@
                     </div>
                   </div>
 
-                  <div class="filter-field flex flex-col gap-1.5">
+                  <div class="filter-field flex flex-col gap-1">
                     <label for="f-period" class="filter-field-label">Período</label>
                     <div class="filter-select-wrap">
                       <select id="f-period" aria-label="Filtrar por período" class="filter-select w-full"></select>
@@ -793,12 +801,12 @@
                     </div>
                   </div>
 
-                  <div id="f-date-row" class="hidden filter-field filter-date-row flex flex-col gap-1.5">
+                  <div id="f-date-row" class="hidden filter-field filter-date-row flex flex-col gap-1">
                     <label for="f-date" class="filter-field-label">Día exacto</label>
                     <input id="f-date" type="date" aria-label="Filtrar por fecha exacta" class="filter-date-input" />
                   </div>
 
-                  <div id="f-quick-cat-wrap" class="filter-field flex flex-col gap-1.5">
+                  <div id="f-quick-cat-wrap" class="filter-field flex flex-col gap-1">
                     <label id="f-quick-cat-lbl" for="f-quick-cat" class="filter-field-label">Categoría</label>
                     <div class="filter-select-wrap">
                       <span id="f-quick-cat-icon" class="filter-brand-preview hidden" aria-hidden="true"></span>
@@ -807,8 +815,8 @@
                     </div>
                   </div>
 
-                  <div id="f-quick-acct-wrap" class="filter-field flex flex-col gap-1.5">
-                    <label for="f-quick-acct" class="filter-field-label">Cuenta / Tarjeta</label>
+                  <div id="f-quick-acct-wrap" class="filter-field flex flex-col gap-1">
+                    <label for="f-quick-acct" class="filter-field-label">Cuenta</label>
                     <div class="filter-select-wrap">
                       <span id="f-quick-acct-brand" class="filter-brand-preview hidden" aria-hidden="true"></span>
                       <select id="f-quick-acct" aria-label="Filtrar por cuenta o tarjeta" class="filter-select w-full"></select>
@@ -816,19 +824,19 @@
                     </div>
                   </div>
 
-                  <div id="f-quick-pago-wrap" class="filter-field flex flex-col gap-1.5">
-                    <label for="f-quick-pago" class="filter-field-label">Forma de pago</label>
+                  <div id="f-quick-pago-wrap" class="filter-field flex flex-col gap-1">
+                    <label for="f-quick-pago" class="filter-field-label">Pago</label>
                     <div class="filter-select-wrap">
                       <select id="f-quick-pago" aria-label="Filtrar por forma de pago" class="filter-select w-full"></select>
                       <svg class="filter-select-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m6 9 6 6 6-6"/></svg>
                     </div>
                   </div>
 
-                  <div class="filter-field flex flex-col gap-1.5">
+                  <div class="filter-field flex flex-col gap-1">
                     <label for="f-amt-range" class="filter-field-label">Monto</label>
                     <div class="filter-select-wrap">
                       <select id="f-amt-range" aria-label="Filtrar por monto" class="filter-select w-full">
-                        <option value="all">Cualquier monto</option>
+                        <option value="all">Cualquiera</option>
                         <option value="lt200">Menos de $200</option>
                         <option value="200_1000">$200 a $1,000</option>
                         <option value="1000_5000">$1,000 a $5,000</option>
@@ -838,12 +846,12 @@
                     </div>
                   </div>
 
-                  <div class="filter-field flex flex-col gap-1.5">
-                    <label for="f-sort" class="filter-field-label">Ordenar por</label>
+                  <div class="filter-field flex flex-col gap-1">
+                    <label for="f-sort" class="filter-field-label">Orden</label>
                     <div class="filter-select-wrap">
                       <select id="f-sort" aria-label="Ordenar movimientos" class="filter-select w-full">
-                        <option value="newest">Más recientes primero</option>
-                        <option value="oldest">Más antiguos primero</option>
+                        <option value="newest">Más recientes</option>
+                        <option value="oldest">Más antiguos</option>
                         <option value="amt_desc">Mayor monto</option>
                         <option value="amt_asc">Menor monto</option>
                       </select>
@@ -854,8 +862,8 @@
 
                 <div class="filter-actions">
                   <button id="f-reset-btn" type="button" class="btn-ghost tap-scale filter-action-reset">
-                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 2.64-6.36L3 8"/><path d="M3 3v5h5"/></svg>
-                    <span>Limpiar filtros</span>
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 2.64-6.36L3 8"/><path d="M3 3v5h5"/></svg>
+                    <span>Limpiar</span>
                   </button>
                   <button id="f-done-btn" type="button" class="btn-primary tap-scale filter-action-done">Listo</button>
                 </div>
@@ -3085,6 +3093,406 @@
         renderAnalytics();
       };
 
+      function renderFinancialAdvisory() {
+        const healthEl = $('analysis-health-card');
+        const advisorEl = $('analysis-advisor-card');
+        if (!healthEl || !advisorEl) return;
+
+        const td = today();
+        const curM = td.slice(0, 7);
+        const prevM = addMonth(curM, -1);
+        const dayOfMonth = Math.max(1, Number(td.slice(8, 10)) || 1);
+        const daysInMonth = Math.max(28, Number(monthEnd(curM).slice(8, 10)) || 30);
+
+        let curInc = 0, curExp = 0, prevInc = 0, prevExp = 0;
+        const curCatExp = {}, prevCatExp = {};
+        const monthlyExpMap = {};
+
+        state.rows.forEach((r) => {
+          if (!r.date || r.date > td) return;
+          const ym = r.date.slice(0, 7);
+          const amt = Number(r.amt || 0);
+          if (r.type === 'ingreso') {
+            if (ym === curM) curInc += amt;
+            else if (ym === prevM) prevInc += amt;
+          } else {
+            monthlyExpMap[ym] = (monthlyExpMap[ym] || 0) + amt;
+            if (ym === curM) {
+              curExp += amt;
+              curCatExp[r.cat] = (curCatExp[r.cat] || 0) + amt;
+            } else if (ym === prevM) {
+              prevExp += amt;
+              prevCatExp[r.cat] = (prevCatExp[r.cat] || 0) + amt;
+            }
+          }
+        });
+
+        const refMonth = (curInc > 0 || curExp > 0) ? curM : (prevInc > 0 || prevExp > 0 ? prevM : curM);
+        const usePrev = refMonth === prevM && curInc === 0 && curExp === 0;
+        const inc = usePrev ? prevInc : curInc;
+        const exp = usePrev ? prevExp : curExp;
+        const net = inc - exp;
+        const catMap = usePrev ? prevCatExp : curCatExp;
+        const refLabel = monthLabel(refMonth);
+
+        const t = totals();
+        const liquidTotal = Number(t.tot || 0);
+        const subMonthly = state.subs.reduce((s, q) => s + Number(q.amt || 0), 0);
+
+        const cardNames = Object.keys(state.cards);
+        const totalLimit = cardNames.reduce((s, k) => s + Math.max(0, Number(state.cards[k]?.limit || 0)), 0);
+        const totalUsed = cardNames.reduce((s, k) => s + Math.max(0, Number(state.cards[k]?.used || 0)), 0);
+        const creditUtil = totalLimit > 0 ? (totalUsed / totalLimit) * 100 : 0;
+
+        const expMonths = Object.values(monthlyExpMap).filter((v) => v > 0);
+        const avgMonthlyExp = expMonths.length
+          ? expMonths.reduce((a, b) => a + b, 0) / expMonths.length
+          : exp;
+        const runwayMonths = avgMonthlyExp > 0 ? liquidTotal / avgMonthlyExp : (liquidTotal > 0 ? 6 : 0);
+
+        const savingsRate = inc > 0 ? ((inc - exp) / inc) * 100 : (exp > 0 ? -100 : 0);
+        const dailyPace = usePrev ? (exp / Math.max(28, Number(monthEnd(prevM).slice(8, 10)) || 30)) : (exp / dayOfMonth);
+        const projectedExp = usePrev ? exp : dailyPace * daysInMonth;
+
+        // Cálculo de puntaje de salud financiera (0 - 100)
+        const hasData = inc > 0 || exp > 0 || liquidTotal > 0 || totalUsed > 0 || state.subs.length > 0;
+        let score = 0;
+        if (hasData) {
+          score = 50;
+          if (inc > 0) {
+            if (savingsRate >= 20) score += 25;
+            else if (savingsRate >= 10) score += 16;
+            else if (savingsRate >= 0) score += 8;
+            else score -= Math.min(25, Math.round(Math.abs(savingsRate) * 0.4));
+          } else if (exp > 0) {
+            score -= 15;
+          }
+          if (runwayMonths >= 3) score += 15;
+          else if (runwayMonths >= 1) score += 8;
+          else if (liquidTotal <= 0) score -= 5;
+
+          if (totalLimit > 0) {
+            if (creditUtil <= 15) score += 10;
+            else if (creditUtil <= 30) score += 5;
+            else if (creditUtil > 50) score -= 12;
+            else score -= 5;
+          } else {
+            score += 5;
+          }
+          if (inc > 0 && subMonthly / inc > 0.25) score -= 8;
+          score = Math.max(12, Math.min(98, Math.round(score)));
+        }
+
+        let statusLabel = 'Sin datos aún';
+        let statusTone = 'soft-primary';
+        let scoreColor = 'var(--primary)';
+        let headline = 'Registra tus primeros ingresos y gastos para generar tu diagnóstico financiero.';
+        if (hasData) {
+          if (score >= 80) {
+            statusLabel = 'Excelente';
+            statusTone = 'soft-success';
+            scoreColor = 'var(--success)';
+            headline = inc > 0
+              ? `En ${refLabel} retienes el ${Math.max(0, Math.round(savingsRate))}% de tus ingresos (${fm(net)} a favor).`
+              : `Tu liquidez y nivel de deuda están bajo control.`;
+          } else if (score >= 62) {
+            statusLabel = 'Saludable';
+            statusTone = 'soft-savings';
+            scoreColor = 'var(--savings)';
+            headline = inc > 0 && net >= 0
+              ? `Llevas un balance positivo de ${fm(net)} en ${refLabel}; puedes impulsar aún más tu ahorro.`
+              : `Tu situación es estable, aunque hay margen para optimizar gastos fijos o tarjetas.`;
+          } else if (score >= 42) {
+            statusLabel = 'En equilibrio';
+            statusTone = 'soft-warning';
+            scoreColor = 'var(--warning)';
+            headline = net < 0
+              ? `Tus gastos superan tus ingresos por ${fm(Math.abs(net))} en ${refLabel}. Conviene ajustar.`
+              : `Tu margen mensual es estrecho; pequeños ajustes te darán mayor tranquilidad.`;
+          } else {
+            statusLabel = 'Atención';
+            statusTone = 'soft-error';
+            scoreColor = 'var(--error)';
+            headline = inc === 0 && exp > 0
+              ? `Registras ${fm(exp)} en gastos durante ${refLabel} sin ingresos capturados aún.`
+              : `Tu flujo está presionado (${fm(net)}). Prioriza recortar la categoría principal y bajar deuda.`;
+          }
+        }
+
+        const R = 36, C = 2 * Math.PI * R;
+        const dash = hasData ? (score / 100) * C : 0;
+
+        healthEl.innerHTML = `
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="flex items-center gap-4 min-w-0">
+              <div class="advisor-score-ring relative w-22 h-22 flex-none">
+                <svg viewBox="0 0 88 88" class="w-full h-full -rotate-90" aria-hidden="true">
+                  <circle cx="44" cy="44" r="${R}" fill="none" stroke="var(--content)" stroke-width="8"/>
+                  <circle cx="44" cy="44" r="${R}" fill="none" stroke="${scoreColor}" stroke-width="8" stroke-linecap="round" stroke-dasharray="${dash} ${C}" style="transition: stroke-dasharray 0.55s cubic-bezier(0.2, 0.85, 0.25, 1);"/>
+                </svg>
+                <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+                  <span class="text-xl font-bold tabular-nums leading-none">${hasData ? score : '—'}</span>
+                  <span class="text-[10px] font-semibold text-[var(--muted-foreground)] mt-0.5">/ 100</span>
+                </div>
+              </div>
+              <div class="min-w-0 space-y-1.5">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="text-[11px] font-bold uppercase tracking-[0.1em] text-[var(--muted-foreground)]">Salud financiera</span>
+                  <span class="${statusTone} px-2.5 py-0.5 rounded-full text-[11px] font-semibold">${statusLabel}</span>
+                </div>
+                <p class="text-sm font-semibold leading-snug text-[var(--foreground)]">${headline}</p>
+                <p class="text-[11px] text-[var(--muted-foreground)]">Basado en ${esc(refLabel)}, tus cuentas, tarjetas y suscripciones.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="advisor-kpi-grid grid grid-cols-2 lg:grid-cols-4 gap-2.5 mt-5">
+            <div class="advisor-kpi">
+              <div class="advisor-kpi-label">Tasa de ahorro</div>
+              <div class="advisor-kpi-val tabular-nums" style="color:${inc > 0 ? (savingsRate >= 15 ? 'var(--success)' : savingsRate >= 0 ? 'var(--foreground)' : 'var(--error)') : 'var(--muted-foreground)'};">
+                ${inc > 0 ? `${Math.round(savingsRate)}%` : '—'}
+              </div>
+              <div class="advisor-kpi-sub tabular-nums">${inc > 0 ? `Neto ${net >= 0 ? '+' : ''}${fm(net)}` : 'Sin ingresos en el mes'}</div>
+            </div>
+            <div class="advisor-kpi">
+              <div class="advisor-kpi-label">Ritmo de gasto</div>
+              <div class="advisor-kpi-val tabular-nums">${exp > 0 ? `${fm(dailyPace)}/d` : '$0'}</div>
+              <div class="advisor-kpi-sub tabular-nums">${exp > 0 ? (usePrev ? `Total ${fm(exp)}` : `Proyección ${fm(projectedExp)}`) : 'Sin gastos registrados'}</div>
+            </div>
+            <div class="advisor-kpi">
+              <div class="advisor-kpi-label">Uso de crédito</div>
+              <div class="advisor-kpi-val tabular-nums" style="color:${totalLimit > 0 ? (creditUtil > 30 ? 'var(--warning)' : 'var(--success)') : 'var(--muted-foreground)'};">
+                ${totalLimit > 0 ? `${Math.round(creditUtil)}%` : (cardNames.length ? '0%' : '—')}
+              </div>
+              <div class="advisor-kpi-sub tabular-nums">${totalLimit > 0 ? `${fm(totalUsed)} de ${fm(totalLimit)}` : 'Sin tarjetas con límite'}</div>
+            </div>
+            <div class="advisor-kpi">
+              <div class="advisor-kpi-label">Respaldo líquido</div>
+              <div class="advisor-kpi-val tabular-nums" style="color:${runwayMonths >= 3 ? 'var(--savings)' : runwayMonths >= 1 ? 'var(--foreground)' : 'var(--warning)'};">
+                ${avgMonthlyExp > 0 ? `${runwayMonths.toFixed(1)} m` : (liquidTotal > 0 ? 'Activa' : '—')}
+              </div>
+              <div class="advisor-kpi-sub tabular-nums">${fm(liquidTotal)} en cuentas</div>
+            </div>
+          </div>
+        `;
+
+        // Generar recomendaciones personalizadas
+        const insights = [];
+        const topCats = Object.entries(catMap).sort((a, b) => b[1] - a[1]);
+
+        if (!hasData) {
+          insights.push({
+            tone: 'tip',
+            badge: 'Primer paso',
+            icon: '✨',
+            title: 'Activa tu asesoría personalizada',
+            body: 'Captura al menos un ingreso y un gasto para calcular tu tasa de ahorro, detectar fugas por categoría y recibir recomendaciones a tu medida.',
+            actionLabel: '+ Registrar movimiento',
+            onAction: () => openTxModal('gasto')
+          });
+        } else {
+          // 1. Flujo / Regla 20% ahorro
+          if (inc > 0) {
+            const targetSave = inc * 0.2;
+            if (net < 0) {
+              insights.push({
+                tone: 'alert',
+                badge: 'Prioridad alta',
+                icon: '⚠️',
+                title: 'Gastos por encima de tus ingresos',
+                body: `En ${refLabel} gastaste ${fm(Math.abs(net))} más de lo que ingresaste. ${topCats.length ? `Reducir un 20% en ${topCats[0][0]} liberaría ${fm(topCats[0][1] * 0.2)}.` : 'Revisa tus gastos recientes para equilibrar el mes.'}`,
+                actionLabel: topCats.length ? `Ver ${topCats[0][0]}` : 'Ver movimientos',
+                onAction: () => {
+                  fState = { scope: 'gasto', q: '', period: '', month: refMonth, date: '', exactDateMode: false, cat: topCats.length ? topCats[0][0] : 'all', acct: 'all', pago: 'all', amtRange: 'all', sort: 'amt_desc', open: false };
+                  movShown = movStep;
+                  switchView('historial');
+                }
+              });
+            } else if (savingsRate < 20) {
+              const gap = Math.max(0, targetSave - net);
+              insights.push({
+                tone: 'warn',
+                badge: 'Oportunidad',
+                icon: '🎯',
+                title: 'Acércate al 20% de ahorro mensual',
+                body: `Actualmente ahorras el ${Math.round(savingsRate)}% (${fm(net)}). Si apartas ${fm(gap)} adicionales este mes, alcanzarás la meta saludable del 20% (${fm(targetSave)}).`,
+                actionLabel: state.gdef.length ? 'Abonar a meta' : 'Apartar ahorro',
+                onAction: () => openTxModal(state.gdef.length ? 'gdep' : 'deposito')
+              });
+            } else {
+              insights.push({
+                tone: 'good',
+                badge: 'Buen ritmo',
+                icon: '🏆',
+                title: `Excelente capacidad de ahorro (${Math.round(savingsRate)}%)`,
+                body: `Estás reteniendo ${fm(net)} en ${refLabel}, por encima del 20% recomendado. Considera mover parte de ese excedente a una cuenta con rendimiento o a tus metas.`,
+                actionLabel: state.gdef.length ? 'Impulsar meta' : 'Ir a Ahorros',
+                onAction: () => state.gdef.length ? openTxModal('gdep') : switchView('ahorros')
+              });
+            }
+          }
+
+          // 2. Categoría dominante y variación mensual
+          if (topCats.length && exp > 0) {
+            const [topCat, topAmt] = topCats[0];
+            const share = Math.round((topAmt / exp) * 100);
+            const prevAmt = prevCatExp[topCat] || 0;
+            let trendText = '';
+            if (!usePrev && prevAmt > 0) {
+              const diffPct = Math.round(((topAmt - prevAmt) / prevAmt) * 100);
+              if (diffPct >= 15) trendText = ` Subió +${diffPct}% frente al mes pasado (${fm(prevAmt)}).`;
+              else if (diffPct <= -15) trendText = ` Bajó ${Math.abs(diffPct)}% respecto al mes pasado.`;
+            }
+            insights.push({
+              tone: share >= 40 ? 'warn' : 'tip',
+              badge: `${share}% del gasto`,
+              icon: CAT_ICONS[topCat] || '📊',
+              title: `Tu mayor gasto es ${topCat}`,
+              body: `Acumula ${fm(topAmt)} en ${refLabel}.${trendText}${share >= 40 ? ' Concentra gran parte de tu presupuesto; vigila compras pequeñas recurrentes ahí.' : ''}`,
+              actionLabel: `Filtrar ${topCat}`,
+              onAction: () => {
+                fState = { scope: 'gasto', q: '', period: '', month: refMonth, date: '', exactDateMode: false, cat: topCat, acct: 'all', pago: 'all', amtRange: 'all', sort: 'amt_desc', open: false };
+                movShown = movStep;
+                switchView('historial');
+              }
+            });
+          }
+
+          // 3. Tarjetas de crédito
+          if (totalLimit > 0) {
+            if (creditUtil > 30) {
+              const targetPay = Math.max(0, totalUsed - totalLimit * 0.3);
+              insights.push({
+                tone: creditUtil > 60 ? 'alert' : 'warn',
+                badge: 'Crédito',
+                icon: '💳',
+                title: `Uso de crédito elevado (${Math.round(creditUtil)}%)`,
+                body: `Debes ${fm(totalUsed)} de ${fm(totalLimit)} en límite total. Abonar ${fm(targetPay)} te dejaría por debajo del 30% recomendado para cuidar tu historial.`,
+                actionLabel: 'Pagar tarjeta',
+                onAction: () => openTxModal('pago_tc')
+              });
+            } else if (totalUsed > 0) {
+              insights.push({
+                tone: 'good',
+                badge: 'Crédito sano',
+                icon: '💳',
+                title: `Uso saludable de tarjetas (${Math.round(creditUtil)}%)`,
+                body: `Mantienes tu deuda en ${fm(totalUsed)} de ${fm(totalLimit)} disponibles. Recuerda liquidar antes de tu fecha límite para evitar intereses.`,
+                actionLabel: 'Ver cartera',
+                onAction: () => switchView('cartera')
+              });
+            }
+          }
+
+          // 4. Suscripciones
+          if (subMonthly > 0) {
+            const subPct = inc > 0 ? Math.round((subMonthly / inc) * 100) : 0;
+            const highSubs = inc > 0 && subPct >= 12;
+            insights.push({
+              tone: highSubs ? 'warn' : 'tip',
+              badge: 'Gastos fijos',
+              icon: '🔄',
+              title: `${state.subs.length} ${state.subs.length === 1 ? 'suscripción activa' : 'suscripciones activas'} (${fm(subMonthly)}/mes)`,
+              body: `Representan ${fm(subMonthly * 12)} al año${inc > 0 ? ` (${subPct}% de tu ingreso mensual)` : ''}. ${highSubs ? 'Revisa si usas todas con frecuencia; cancelar una sola libera flujo fijo.' : 'Están en un rango manejable dentro de tus gastos fijos.'}`,
+              actionLabel: 'Revisar suscripciones',
+              onAction: () => switchView('suscripciones')
+            });
+          }
+
+          // 5. Fondo de emergencia / Metas
+          if (avgMonthlyExp > 0 && runwayMonths < 3) {
+            const targetFund = avgMonthlyExp * 3;
+            const missingFund = Math.max(0, targetFund - liquidTotal);
+            insights.push({
+              tone: runwayMonths < 1 ? 'alert' : 'tip',
+              badge: 'Colchón financiero',
+              icon: '🛡️',
+              title: 'Fortalece tu fondo de emergencia',
+              body: `Tus cuentas cubren ${runwayMonths.toFixed(1)} meses de gasto promedio (${fm(avgMonthlyExp)}/mes). La meta ideal es 3 meses (${fm(targetFund)}); te faltan ${fm(missingFund)}.`,
+              actionLabel: 'Ir a Ahorros',
+              onAction: () => switchView('ahorros')
+            });
+          } else if (state.gdef.length) {
+            const activeGoals = state.gdef
+              .map((g) => ({ g, bal: goalBal(g.cat), pct: g.amt > 0 ? Math.round((goalBal(g.cat) / g.amt) * 100) : 0 }))
+              .filter((x) => x.g.amt > 0 && x.bal < x.g.amt)
+              .sort((a, b) => b.pct - a.pct);
+            if (activeGoals.length) {
+              const topGoal = activeGoals[0];
+              const remGoal = Math.max(0, topGoal.g.amt - topGoal.bal);
+              insights.push({
+                tone: 'tip',
+                badge: `Meta al ${topGoal.pct}%`,
+                icon: goalIcon(topGoal.g),
+                title: `Tu meta "${topGoal.g.cat}" está cada vez más cerca`,
+                body: `Llevas ${fm(topGoal.bal)} de ${fm(topGoal.g.amt)}. Te faltan ${fm(remGoal)} para completarla.`,
+                actionLabel: 'Abonar ahora',
+                onAction: () => openTxModal('gdep', topGoal.g.cat)
+              });
+            }
+          }
+        }
+
+        // Barra de distribución del ingreso del mes
+        let ratioBarHtml = '';
+        if (inc > 0) {
+          const fixedPct = Math.min(100, Math.round((Math.min(exp, subMonthly) / inc) * 100));
+          const varExp = Math.max(0, exp - Math.min(exp, subMonthly));
+          const varPct = Math.min(100 - fixedPct, Math.round((varExp / inc) * 100));
+          const savePct = Math.max(0, 100 - fixedPct - varPct);
+          ratioBarHtml = `
+            <div class="advisor-ratio-box">
+              <div class="flex items-center justify-between gap-2 text-[11px] mb-2">
+                <span class="font-semibold text-[var(--foreground)]">Distribución de tu ingreso (${esc(refLabel)})</span>
+                <span class="tabular-nums text-[var(--muted-foreground)]">${fm(inc)}</span>
+              </div>
+              <div class="h-2.5 rounded-full bg-[var(--content)] overflow-hidden flex gap-0.5">
+                ${varPct > 0 ? `<div class="h-full bg-[var(--error)]" style="width:${varPct}%" title="Gastos variables: ${varPct}%"></div>` : ''}
+                ${fixedPct > 0 ? `<div class="h-full bg-[var(--warning)]" style="width:${fixedPct}%" title="Suscripciones: ${fixedPct}%"></div>` : ''}
+                ${savePct > 0 ? `<div class="h-full bg-[var(--success)]" style="width:${savePct}%" title="Disponible / Ahorro: ${savePct}%"></div>` : ''}
+              </div>
+              <div class="flex flex-wrap items-center gap-x-4 gap-y-1 mt-2 text-[11px] text-[var(--muted-foreground)]">
+                <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-[var(--error)]"></span>Variables ${varPct}%</span>
+                ${fixedPct > 0 ? `<span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-[var(--warning)]"></span>Suscripciones ${fixedPct}%</span>` : ''}
+                <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-[var(--success)]"></span>Disponible ${savePct}%</span>
+              </div>
+            </div>
+          `;
+        }
+
+        advisorEl.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <h2 class="text-base sm:text-lg font-semibold tracking-tight">Asesoría financiera</h2>
+              <p class="text-xs text-[var(--muted-foreground)] mt-0.5">Diagnóstico y pasos prácticos basados en tus propios movimientos</p>
+            </div>
+            <span class="soft-primary px-2.5 py-1 rounded-full text-[11px] font-semibold flex-none">${insights.length} ${insights.length === 1 ? 'consejo' : 'consejos'}</span>
+          </div>
+          ${ratioBarHtml}
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            ${insights.map((ins, i) => `
+              <div class="advisor-insight-card tone-${ins.tone}" style="--stagger:${i};">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="flex items-center gap-2 min-w-0">
+                    <span class="advisor-insight-icon" aria-hidden="true">${ins.icon}</span>
+                    <h3 class="text-xs sm:text-[13px] font-bold leading-snug text-[var(--foreground)]">${ins.title}</h3>
+                  </div>
+                  <span class="advisor-insight-badge flex-none">${esc(ins.badge)}</span>
+                </div>
+                <p class="text-xs leading-relaxed text-[var(--muted-foreground)]">${ins.body}</p>
+                ${ins.actionLabel ? `<div class="pt-0.5"><button type="button" data-advisor-act="${i}" class="advisor-action-btn tap-scale">${esc(ins.actionLabel)} →</button></div>` : ''}
+              </div>
+            `).join('')}
+          </div>
+        `;
+
+        advisorEl.querySelectorAll('[data-advisor-act]').forEach((btn) => {
+          const idx = Number(btn.getAttribute('data-advisor-act'));
+          const ins = insights[idx];
+          if (ins && typeof ins.onAction === 'function') btn.onclick = ins.onAction;
+        });
+      }
+
       const amountRafs = new WeakMap();
 
       function setAnimatedAmount(el, text, targetNum) {
@@ -3664,6 +4072,12 @@
         $('f-badge').classList.toggle('hidden', activeCount === 0);
         $('f-toggle').classList.toggle('is-open', fState.open);
         $('f-toggle').classList.toggle('is-active', activeCount > 0);
+        document.querySelectorAll('#f-quick-pills [data-qscope]').forEach((b) => {
+          b.classList.toggle('is-active', fState.scope === b.getAttribute('data-qscope'));
+        });
+        document.querySelectorAll('#f-quick-pills [data-qperiod]').forEach((b) => {
+          b.classList.toggle('is-active', fState.period === b.getAttribute('data-qperiod') && !fState.month && !fState.date);
+        });
 
         const hasAnyFilter = tags.length > 0 || !!fState.q;
         tagsBox.classList.toggle('hidden', !hasAnyFilter);
@@ -3771,6 +4185,27 @@
       };
       $('f-search').oninput = (e) => { fState.q = e.target.value; movShown = movStep; renderUnifiedHistory(); };
       $('f-clear').onclick = () => { fState.q = ''; movShown = movStep; renderUnifiedHistory(); };
+      document.querySelectorAll('#f-quick-pills [data-qscope]').forEach((btn) => {
+        btn.onclick = () => {
+          const val = btn.getAttribute('data-qscope');
+          fState.scope = (fState.scope === val && val !== 'all') ? 'all' : val;
+          fState.cat = 'all';
+          movShown = movStep;
+          renderUnifiedHistory();
+        };
+      });
+      document.querySelectorAll('#f-quick-pills [data-qperiod]').forEach((btn) => {
+        btn.onclick = () => {
+          const val = btn.getAttribute('data-qperiod');
+          const same = fState.period === val && !fState.month && !fState.date;
+          fState.period = same ? '' : val;
+          fState.month = '';
+          fState.date = '';
+          fState.exactDateMode = false;
+          movShown = movStep;
+          renderUnifiedHistory();
+        };
+      });
       $('f-scope-sel').onchange = (e) => {
         fState.scope = e.target.value;
         fState.cat = 'all';
@@ -5291,6 +5726,7 @@
         renderBalance();
         if (currentView === 'cartera' || currentView === 'ahorros') renderSavings();
         else if (currentView === 'suscripciones') renderSubscriptionsCenter();
+        else if (currentView === 'analisis') { renderAnalytics(); renderFinancialAdvisory(); }
         else if (currentView === 'historial') renderUnifiedHistory();
       }
 
